@@ -1,0 +1,1837 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FLOW — 업무 대시보드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0C0E13;
+    --surface:#151822;
+    --surface-2:#1B1F2C;
+    --border:#272C3A;
+    --border-soft:#1F232F;
+    --text:#EAEBEF;
+    --text-dim:#8B90A0;
+    --text-faint:#5B5F6E;
+    --accent:#D6A75C;
+    --accent-soft:#3A331F;
+    --blue:#6FA8DC;
+    --blue-soft:#1D2A38;
+    --red:#D9766C;
+    --red-soft:#3A2422;
+    --green:#7FC49A;
+    --green-soft:#1E2E26;
+    --gray:#7C8493;
+    --radius:14px;
+    --radius-sm:8px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    display:flex;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--accent-soft); color:var(--accent);}
+  ::-webkit-scrollbar{width:8px; height:8px;}
+  ::-webkit-scrollbar-thumb{background:var(--border); border-radius:8px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    width:220px;
+    flex-shrink:0;
+    background:var(--surface);
+    border-right:1px solid var(--border-soft);
+    display:flex;
+    flex-direction:column;
+    padding:22px 14px;
+    position:sticky;
+    top:0;
+    height:100vh;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:0 8px 24px 8px;
+  }
+  .brand-mark{
+    width:30px; height:30px;
+    border-radius:8px;
+    background:linear-gradient(135deg, var(--accent), #A87C3A);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Sora',sans-serif;
+    font-weight:800;
+    color:#0C0E13;
+    font-size:14px;
+  }
+  .brand-name{
+    font-family:'Sora',sans-serif;
+    font-weight:700;
+    font-size:16px;
+    letter-spacing:0.5px;
+  }
+  .nav-group{margin-bottom:18px;}
+  .nav-label{
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:1.2px;
+    color:var(--text-faint);
+    padding:0 10px 8px 10px;
+    font-weight:600;
+  }
+  .nav-item{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:9px 10px;
+    border-radius:var(--radius-sm);
+    color:var(--text-dim);
+    cursor:pointer;
+    font-size:13.5px;
+    font-weight:500;
+    transition:background .15s, color .15s;
+    user-select:none;
+  }
+  .nav-item svg{width:16px; height:16px; flex-shrink:0; opacity:.85;}
+  .nav-item:hover{background:var(--surface-2); color:var(--text);}
+  .nav-item.active{background:var(--accent-soft); color:var(--accent);}
+  .nav-item.active svg{opacity:1;}
+  .nav-count{
+    margin-left:auto;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    color:var(--text-faint);
+  }
+  .nav-item.nav-parent{cursor:pointer;}
+  .nav-item.nav-parent .chevron{margin-left:auto; width:12px; height:12px; flex-shrink:0; transition:transform .18s ease; opacity:.7;}
+  .nav-item.nav-parent.expanded .chevron{transform:rotate(180deg);}
+  .nav-submenu{max-height:0; overflow:hidden; transition:max-height .22s ease;}
+  .nav-submenu.open{max-height:220px;}
+  .nav-submenu.open{max-height:220px;}
+  .nav-subitem{
+    display:flex; align-items:center; gap:8px;
+    padding:7px 10px 7px 14px;
+    margin-left:14px;
+    border-left:1px solid var(--border-soft);
+    color:var(--text-dim);
+    cursor:pointer;
+    font-size:12.5px;
+    font-weight:500;
+    transition:background .15s, color .15s;
+    user-select:none;
+  }
+  .nav-subitem:hover{background:var(--surface-2); color:var(--text);}
+  .nav-subitem.active{background:var(--accent-soft); color:var(--accent); border-left-color:var(--accent);}
+  .nav-subitem .nav-count{margin-left:auto; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--text-faint);}
+  .nav-subitem.today-team::after{
+    content:'오늘'; margin-left:auto; font-size:9.5px; font-weight:700;
+    color:var(--accent); background:var(--accent-soft); padding:1px 6px; border-radius:8px;
+  }
+  .nav-subitem.today-team .nav-count{margin-left:6px;}
+  .sidebar-foot{
+    margin-top:auto;
+    padding:12px 10px;
+    border-top:1px solid var(--border-soft);
+    font-size:11px;
+    color:var(--text-faint);
+    font-family:'JetBrains Mono',monospace;
+    line-height:1.6;
+  }
+  #save-status{min-height:17px;}
+
+  /* ---------- Main ---------- */
+  .main{
+    flex:1;
+    padding:28px 36px 60px 36px;
+    max-width:1180px;
+  }
+  .topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    margin-bottom:26px;
+  }
+  .page-title{
+    font-family:'Sora',sans-serif;
+    font-weight:700;
+    font-size:26px;
+    letter-spacing:-0.3px;
+  }
+  .page-sub{
+    color:var(--text-dim);
+    font-size:13px;
+    margin-top:4px;
+  }
+  .date-chip{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    color:var(--text-dim);
+    background:var(--surface);
+    border:1px solid var(--border-soft);
+    padding:7px 12px;
+    border-radius:20px;
+  }
+
+  .view{display:none;}
+  .view.active{display:block; animation:fadein .45s cubic-bezier(0.25, 1, 0.5, 1);}
+  @keyframes fadein{from{opacity:0; transform:translateY(12px);} to{opacity:1; transform:none;}}
+
+  .card{
+    background:var(--surface);
+    border:1px solid var(--border-soft);
+    border-radius:var(--radius);
+    padding:20px;
+  }
+  .grid{display:grid; gap:16px;}
+
+  /* ---------- Handover view ---------- */
+  .handover-grid{
+    grid-template-columns: 1.6fr 1fr;
+    gap:16px;
+    align-items:start;
+  }
+  @media(max-width:900px){.handover-grid{grid-template-columns:1fr;}}
+
+  .ho-form-row{display:flex; gap:8px; margin-bottom:10px;}
+  .ho-team{width:90px; flex-shrink:0;}
+  
+  .ho-due, .due-input {
+    width:150px; flex-shrink:0;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:9px 12px;
+    border-radius:var(--radius-sm);
+    font-size:13px;
+    outline:none;
+    color-scheme: dark;
+  }
+  .ho-due:focus, .due-input:focus{border-color:var(--accent);}
+
+  .ho-writer{
+    flex:1;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:9px 12px;
+    border-radius:var(--radius-sm);
+    font-size:13px;
+    outline:none;
+  }
+  .ho-writer:focus{border-color:var(--accent);}
+
+  .team-tag{
+    font-size:10.5px;
+    font-family:'JetBrains Mono',monospace;
+    padding:3px 8px;
+    border-radius:5px;
+    font-weight:700;
+    flex-shrink:0;
+  }
+  .team-tag.t1{background:var(--blue-soft); color:var(--blue);}
+  .team-tag.t2{background:var(--accent-soft); color:var(--accent);}
+  .team-tag.t3{background:var(--green-soft); color:var(--green);}
+
+  .ho-row{
+    display:flex;
+    gap:11px;
+    align-items:flex-start;
+    padding:12px 4px;
+    border-bottom:1px solid var(--border-soft);
+  }
+  .ho-row:last-child{border-bottom:none;}
+  .ho-row .checkbox{margin-top:2px;}
+  .ho-body{flex:1; min-width:0;}
+  .ho-content{font-size:15px; line-height:1.65; font-weight:500; color:var(--text); word-break:break-word;}
+  .ho-content.done{color:var(--text-faint); text-decoration:line-through;}
+  .ho-meta{display:flex; gap:8px; align-items:center; margin-top:6px; flex-wrap:wrap;}
+  .ho-due-tag{
+    font-size:10.5px; font-family:'JetBrains Mono',monospace; color:var(--text-dim);
+  }
+  .ho-writer-tag{font-size:10.5px; color:var(--text-faint);}
+  .due-flag{
+    font-size:10px; font-family:'JetBrains Mono',monospace; font-weight:700;
+    padding:2px 7px; border-radius:5px;
+  }
+  .due-flag.overdue{background:var(--red-soft); color:var(--red);}
+  .due-flag.today{background:var(--accent-soft); color:var(--accent);}
+  .due-flag.soon{background:var(--blue-soft); color:var(--blue);}
+
+  .ho-inline-due{padding:3px 6px; font-size:10.5px;}
+  .ho-content[contenteditable="true"]{
+    cursor:text;
+    border-radius:5px;
+    padding:2px 4px;
+    margin:-2px -4px;
+    outline:none;
+  }
+  .ho-content[contenteditable="true"]:hover{background:var(--surface-2);}
+  .ho-content[contenteditable="true"]:focus{background:var(--surface-2); box-shadow:0 0 0 1px var(--accent);}
+
+  .ho-sidebar-area{position:sticky; top:28px; display:flex; flex-direction:column; gap:16px;}
+  .alert-group{margin-bottom:16px;}
+  .alert-group:last-child{margin-bottom:0;}
+  .alert-group-title{
+    font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.6px;
+    margin-bottom:8px; display:flex; align-items:center; gap:6px;
+  }
+  .alert-group-title.overdue{color:var(--red);}
+  .alert-group-title.today{color:var(--accent);}
+  .alert-group-title.soon{color:var(--blue);}
+  .dot{width:6px; height:6px; border-radius:50%; background:currentColor;}
+  .alert-item{
+    padding:9px 10px;
+    background:var(--surface-2);
+    border-radius:var(--radius-sm);
+    margin-bottom:6px;
+    border-left:3px solid var(--border);
+  }
+  .alert-item.overdue{border-left-color:var(--red);}
+  .alert-item.today{border-left-color:var(--accent);}
+  .alert-item.soon{border-left-color:var(--blue);}
+  .alert-item-text{font-size:12.5px; line-height:1.45; margin-bottom:4px;}
+  .alert-item-meta{display:flex; justify-content:space-between; font-size:10.5px; color:var(--text-faint); font-family:'JetBrains Mono',monospace;}
+
+  /* ---------- Temporary Notepad ---------- */
+  .memo-item {
+    background: var(--surface-2);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    margin-bottom: 8px;
+  }
+  .memo-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .memo-date {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+  }
+  .memo-text {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  /* ---------- Today view ---------- */
+  .today-grid{
+    grid-template-columns: 1.1fr 1.4fr;
+    gap:16px;
+  }
+  @media(max-width:900px){.today-grid{grid-template-columns:1fr;}}
+
+  .btn{
+    background:var(--accent);
+    color:#1A1206;
+    border:none;
+    padding:9px 15px;
+    border-radius:var(--radius-sm);
+    font-weight:600;
+    font-size:13px;
+    cursor:pointer;
+    white-space:nowrap;
+    transition:filter .15s;
+    font-family:'Inter',sans-serif;
+  }
+  .btn:hover{filter:brightness(1.1);}
+  .btn.ghost{
+    background:transparent;
+    border:1px solid var(--border);
+    color:var(--text-dim);
+  }
+  .btn.ghost:hover{border-color:var(--accent); color:var(--accent);}
+  .btn.sm{padding:6px 10px; font-size:12px;}
+  .btn.success{background:var(--green); color:#0C0E13;}
+  .btn.danger{background:var(--red); color:#0C0E13;}
+
+  .checkbox{
+    width:18px; height:18px; flex-shrink:0;
+    border:1.5px solid var(--border);
+    border-radius:5px;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+    transition:all .15s;
+  }
+  .checkbox.checked{background:var(--green); border-color:var(--green);}
+  .checkbox svg{width:11px; height:11px; opacity:0; stroke:#0C0E13; stroke-width:3;}
+  .checkbox.checked svg{opacity:1;}
+  .icon-btn{
+    width:22px; height:22px;
+    display:flex; align-items:center; justify-content:center;
+    color:var(--text-faint);
+    cursor:pointer;
+    border-radius:5px;
+    flex-shrink:0;
+  }
+  .icon-btn:hover{color:var(--red); background:var(--red-soft);}
+  .icon-btn svg{width:13px; height:13px;}
+
+  .section-head{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:12px;
+  }
+  .section-head h3{font-family:'Sora',sans-serif; font-size:14.5px; font-weight:600;}
+  .section-head .count{font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--text-faint);}
+
+  /* ---------- Training view ---------- */
+  .tr-hint{font-size:12px; color:var(--text-dim); margin-bottom:10px; line-height:1.5;}
+  .tr-hint b{color:var(--text);}
+  #tr-paste{font-family:'JetBrains Mono',monospace; font-size:12px;}
+  #tr-import-msg{padding:10px 0 0 0; color:var(--green); text-align:left;}
+
+  .tr-nav{display:flex; align-items:center; gap:10px; margin-bottom:16px;}
+  .tr-nav-btn{
+    width:30px; height:30px; border:1px solid var(--border); border-radius:8px; color:var(--text-dim);
+    display:flex; align-items:center; justify-content:center; cursor:pointer; background:transparent;
+  }
+  .tr-nav-btn:hover{border-color:var(--accent); color:var(--accent);}
+  .tr-nav-date{
+    font-family:'Sora',sans-serif; font-weight:700; font-size:15px; min-width:170px; text-align:center;
+  }
+
+  .tr-today-card{padding:4px 4px 4px 4px;}
+  .tr-today-team{margin-bottom:14px;}
+  .tr-slot{
+    background:var(--surface-2);
+    border:1px solid var(--border-soft);
+    border-radius:var(--radius-sm);
+    padding:14px 16px;
+    margin-bottom:10px;
+    cursor:pointer;
+    transition:border-color .15s, background .15s;
+  }
+  .tr-slot:hover{border-color:var(--accent); background:#20242F;}
+  .tr-slot:active{transform:scale(.997);}
+  .tr-slot:last-child{margin-bottom:0;}
+  .tr-slot-label{
+    font-size:11px; font-weight:700; color:var(--accent); text-transform:uppercase; letter-spacing:.6px; margin-bottom:10px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .tr-slot-copy-hint{
+    font-size:10px; font-weight:500; color:var(--text-faint); text-transform:none; letter-spacing:0;
+  }
+  .tr-detail-row{display:flex; gap:10px; font-size:13px; line-height:1.6; padding:3px 0;}
+  .tr-detail-key{width:96px; flex-shrink:0; color:var(--text-faint); font-size:12px;}
+  .tr-detail-val{flex:1; color:var(--text);}
+
+  .tr-table-scroll{overflow-x:auto;}
+  .tr-table-head{
+    display:grid; grid-template-columns:95px 45px 110px 1.3fr 1.3fr 50px 110px 28px; gap:10px;
+    font-size:10.5px; text-transform:uppercase; letter-spacing:.6px; color:var(--text-faint); font-weight:600;
+    padding:6px 8px; border-bottom:1px solid var(--border-soft);
+    min-width:820px;
+  }
+  .tr-row{
+    display:grid; grid-template-columns:95px 45px 110px 1.3fr 1.3fr 50px 110px 28px; gap:10px; align-items:center;
+    padding:11px 8px; border-bottom:1px solid var(--border-soft); font-size:12.5px;
+    min-width:820px;
+  }
+  .tr-row:last-child{border-bottom:none;}
+  .tr-row.is-today{background:var(--accent-soft); border-radius:8px;}
+  .tr-row .tr-date{font-family:'JetBrains Mono',monospace; color:var(--text-dim); font-size:11.5px;}
+  .tr-row .tr-instructor{font-size:11.5px; color:var(--text-dim);}
+  
+  /* ---------- Projects (월보) & Notes 공통 파스텔 컬러 및 드래그 디자인 ---------- */
+  .proj-grid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));}
+  .proj-card{
+    padding:18px; 
+    transition: transform 0.2s, box-shadow 0.2s; 
+    cursor: grab;
+    position: relative;
+  }
+  .proj-card:active { cursor: grabbing; }
+  .proj-card.dragging, .note-card.dragging, .notice-card.dragging, .journal-card.dragging {
+    opacity: 0.5;
+    border: 2px dashed var(--accent) !important;
+  }
+  .proj-top{display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px;}
+  .proj-name{font-family:'Sora',sans-serif; font-weight:600; font-size:15px; color:#211D14;}
+  .proj-desc{font-size:12px; color:rgba(33,29,20,.75); margin-bottom:14px; line-height:1.5; min-height:32px;}
+  .proj-meta{display:flex; justify-content:space-between; font-size:11px; color:rgba(33,29,20,.65); font-family:'JetBrains Mono',monospace;}
+  .proj-actions{display:flex; gap:6px; margin-top:12px;}
+  .quick-add {
+    display: flex;
+    gap: 10px;
+  }
+
+  /* 색상 선택기 스터프 */
+  .color-picker-container {
+    display: flex;
+    gap: 5px;
+    margin-top: 8px;
+    align-items: center;
+  }
+  .color-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 1px solid rgba(0,0,0,0.15);
+    transition: transform 0.15s;
+  }
+  .color-dot:hover { transform: scale(1.2); }
+  .color-dot.active { border: 2px solid #000; }
+
+  /* 파스텔톤 컬러 정의 (어두운 글자가 어울리는 톤) */
+  .color-p1 { background-color: #F4E7DA !important; } /* 베이지 */
+  .color-p2 { background-color: #DCE7F3 !important; } /* 블루 */
+  .color-p3 { background-color: #E2F0D9 !important; } /* 그린 */
+  .color-p4 { background-color: #F8E2E2 !important; } /* 핑크/레드 */
+  .color-p5 { background-color: #E8DFF5 !important; } /* 퍼플 */
+  .color-p1 .proj-name, .color-p1 .proj-desc, .color-p1 .proj-meta,
+  .color-p2 .proj-name, .color-p2 .proj-desc, .color-p2 .proj-meta,
+  .color-p3 .proj-name, .color-p3 .proj-desc, .color-p3 .proj-meta,
+  .color-p4 .proj-name, .color-p4 .proj-desc, .color-p4 .proj-meta,
+  .color-p5 .proj-name, .color-p5 .proj-desc, .color-p5 .proj-meta { color: #211D14 !important; }
+  .color-p1 .icon-btn, .color-p2 .icon-btn, .color-p3 .icon-btn, .color-p4 .icon-btn, .color-p5 .icon-btn { color: rgba(33,29,20,.55) !important; }
+
+  .quick-add input[type="text"], .text-input {
+    background:var(--surface-2); border:1px solid var(--border); color:var(--text);
+    padding:9px 12px; border-radius:var(--radius-sm); font-size:13px; outline:none; font-family:'Inter',sans-serif;
+  }
+  .quick-add input[type="text"]:focus, .text-input:focus{border-color:var(--accent);}
+
+  /* ---------- Dispatch view (출동) ---------- */
+  .dispatch-grid{display:grid; grid-template-columns:repeat(4, 1fr); gap:14px;}
+  @media(max-width:1100px){.dispatch-grid{grid-template-columns:repeat(2, 1fr);}}
+  @media(max-width:600px){.dispatch-grid{grid-template-columns:1fr;}}
+  .dispatch-card{padding:18px; display:flex; flex-direction:column;}
+  .dispatch-card .section-head h3{font-size:15px;}
+  .dispatch-field{margin-bottom:12px;}
+  .dispatch-field:last-of-type{margin-bottom:0;}
+  .dispatch-field label{
+    display:block; font-size:10.5px; color:var(--text-faint); text-transform:uppercase;
+    letter-spacing:.6px; margin-bottom:5px; font-family:'JetBrains Mono',monospace; font-weight:600;
+  }
+  .dispatch-card .btn{margin-top:14px; align-self:flex-end;}
+
+  /* ---------- Journal view (근무일지) ---------- */
+  .journal-card{padding:16px 18px; margin-bottom:12px; cursor: grab; position: relative; transition: transform 0.2s, box-shadow 0.2s;}
+  .journal-card:active { cursor: grabbing; }
+  .journal-top{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px;}
+  .journal-actions{display:flex; align-items:center; gap:4px;}
+  .icon-btn.copied{color:var(--green); background:var(--green-soft);}
+  .journal-date{
+    font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; color:var(--accent);
+    background:var(--accent-soft); padding:4px 9px; border-radius:6px; flex-shrink:0; white-space:nowrap;
+  }
+  .journal-text{flex:1; font-size:13.5px; line-height:1.6; white-space:pre-wrap; word-break:break-word;}
+  .journal-text[contenteditable="true"]{cursor:text; border-radius:5px; padding:2px 4px; margin:-2px -4px; outline:none;}
+  .journal-text[contenteditable="true"]:hover{background:var(--surface-2);}
+  .journal-text[contenteditable="true"]:focus{background:var(--surface-2); box-shadow:0 0 0 1px var(--accent);}
+
+  /* ---------- Notes view (sticker board) ---------- */
+  .sticker-board{display:flex; flex-wrap:wrap; align-items:flex-start; gap:18px 22px; padding:6px 4px;}
+  .note-card{
+    width:206px; min-height:160px; padding:16px 16px 12px;
+    display:flex; flex-direction:column;
+    border:none; border-radius:2px 10px 10px 10px;
+    transform:rotate(var(--r,0deg));
+    box-shadow:2px 5px 12px rgba(0,0,0,.4), 0 -14px 0 -12px rgba(255,255,255,.15) inset;
+    transition:transform .18s ease, box-shadow .18s ease, opacity 0.2s;
+    position:relative;
+    cursor:grab;
+  }
+  .note-card:active { cursor: grabbing; }
+  .note-card::before{
+    content:''; position:absolute; top:-7px; left:50%; width:38px; height:15px;
+    transform:translateX(-50%) rotate(-4deg);
+    background:rgba(255,255,255,.35);
+    box-shadow:0 1px 3px rgba(0,0,0,.25);
+    border-radius:1px;
+  }
+  .note-card:hover{transform:rotate(0deg) scale(1.06); box-shadow:4px 10px 22px rgba(0,0,0,.5); z-index:5;}
+  .note-text{flex:1; font-size:13px; color:#211D14; line-height:1.55; white-space:pre-wrap; word-break:break-word; font-weight:500;}
+  .note-foot{display:flex; justify-content:space-between; align-items:center; margin-top:10px; padding-top:8px; border-top:1px solid rgba(0,0,0,.15);}
+  .note-date{font-size:10.5px; color:rgba(33,29,20,.65); font-family:'JetBrains Mono',monospace; font-weight:600;}
+  .note-card .icon-btn{color:rgba(33,29,20,.55);}
+  .note-card .icon-btn:hover{color:var(--red); background:rgba(0,0,0,.12);}
+
+  /* ---------- Notice view ---------- */
+  .notice-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 10px;
+  }
+  .notice-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border-soft);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius-sm);
+    padding: 16px 20px;
+    margin-bottom: 0;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+    cursor: grab;
+    position: relative;
+  }
+  .notice-card:active {
+    cursor: grabbing;
+  }
+  .notice-card:hover {
+    border-color: var(--border);
+    transform: translateX(2px);
+  }
+  .notice-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed var(--border-soft);
+  }
+  .notice-meta-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .notice-pin-icon {
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+  }
+  .notice-pin-icon svg {
+    width: 14px;
+    height: 14px;
+  }
+  .notice-date {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+  .notice-text {
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  .empty{
+    text-align:center; color:var(--text-faint); font-size:12.5px; padding:24px 0;
+  }
+
+  textarea{
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:10px 12px;
+    border-radius:var(--radius-sm);
+    font-family:'Inter',sans-serif;
+    font-size:13px;
+    resize:vertical;
+    outline:none;
+    width:100%;
+  }
+  textarea:focus{border-color:var(--accent);}
+
+  /* ---------- Toast ---------- */
+  #toast-container {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .toast-message {
+    background: rgba(21, 24, 34, 0.95);
+    border: 1px solid var(--accent);
+    color: var(--text);
+    padding: 10px 16px;
+    border-radius: var(--radius-sm);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    font-size: 12.5px;
+    font-family: 'Inter', sans-serif;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    animation: toastFadeIn 0.3s ease, toastFadeOut 0.3s ease 2.7s forwards;
+  }
+  .toast-time {
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+  }
+  @keyframes toastFadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes toastFadeOut {
+    from { opacity: 1; transform: translateY(0); }
+    to { opacity: 0; transform: translateY(-10px); }
+  }
+
+  .credit-footer {
+    position: fixed;
+    right: 16px;
+    bottom: 12px;
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text-faint);
+    opacity: 0.4;
+    user-select: none;
+    pointer-events: none;
+    z-index: 999;
+  }
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="brand" onclick="goToHandoverWithRefresh()" style="cursor:pointer;">
+    <div class="brand-mark">F</div>
+    <div class="brand-name">FLOW</div>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-item active" data-view="handover">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3L4 7l4 4"/><path d="M4 7h13a3 3 0 013 3v1"/><path d="M16 21l4-4-4-4"/><path d="M20 17H7a3 3 0 01-3-3v-1"/></svg>
+      인수인계
+      <span class="nav-count" id="nav-handover-count">0</span>
+    </div>
+    <div class="nav-item" data-view="training">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 5 5 1-4 4 1 6-5-3-5 3 1-6-4-4 5-1z"/></svg>
+      훈련
+    </div>
+    <div class="nav-item" data-view="dispatch">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+      출동
+    </div>
+    <div class="nav-item nav-parent" id="nav-journal-toggle">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M4 9h16"/><path d="M9 4v16"/></svg>
+      근무일지
+      <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+    <div class="nav-submenu" id="journal-submenu">
+      <div class="nav-subitem" data-view="journal-1">
+        <span class="team-tag t1" style="flex-shrink:0;">1팀</span> 근무일지
+        <span class="nav-count" id="nav-journal-1-count">0</span>
+      </div>
+      <div class="nav-subitem" data-view="journal-2">
+        <span class="team-tag t2" style="flex-shrink:0;">2팀</span> 근무일지
+        <span class="nav-count" id="nav-journal-2-count">0</span>
+      </div>
+      <div class="nav-subitem" data-view="journal-3">
+        <span class="team-tag t3" style="flex-shrink:0;">3팀</span> 근무일지
+        <span class="nav-count" id="nav-journal-3-count">0</span>
+      </div>
+    </div>
+    <div class="nav-item" data-view="projects">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      월보 관리
+      <span class="nav-count" id="nav-proj-count">0</span>
+    </div>
+    <div class="nav-item nav-parent" id="nav-notes-toggle">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+      노트
+      <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+    <div class="nav-submenu" id="notes-submenu">
+      <div class="nav-subitem" data-view="notes-1">
+        <span class="team-tag t1" style="flex-shrink:0;">1팀</span> 노트
+        <span class="nav-count" id="nav-notes-1-count">0</span>
+      </div>
+      <div class="nav-subitem" data-view="notes-2">
+        <span class="team-tag t2" style="flex-shrink:0;">2팀</span> 노트
+        <span class="nav-count" id="nav-notes-2-count">0</span>
+      </div>
+      <div class="nav-subitem" data-view="notes-3">
+        <span class="team-tag t3" style="flex-shrink:0;">3팀</span> 노트
+        <span class="nav-count" id="nav-notes-3-count">0</span>
+      </div>
+    </div>
+    <div class="nav-item" data-view="notice">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      공지사항
+      <span class="nav-count" id="nav-notice-count">0</span>
+    </div>
+  </div>
+
+  <div class="sidebar-foot">
+    <div id="save-status" aria-live="polite">저장 기록 없음</div>
+    <div id="sidebar-clock">--:--:--</div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- HANDOVER -->
+  <div class="view active" id="view-handover">
+    <div class="topbar">
+      <div>
+        <div class="page-title">인수인계</div>
+        <div class="page-sub">다음 서무에게 전달할 업무를 팀별로 기록하세요</div>
+      </div>
+      <div class="date-chip" id="today-date">-</div>
+    </div>
+
+    <div class="grid handover-grid">
+      <div>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="section-head">
+            <h3>새 인수인계 작성</h3>
+            <span class="count" id="ho-current-team-badge"></span>
+          </div>
+          <div class="ho-form-row">
+            <input type="date" class="due-input ho-due" id="ho-due">
+          </div>
+          <textarea id="ho-content" rows="2" placeholder="전달할 내용을 입력하세요 (예: A거래처 계약서 서명 필요, 내일까지 회신)"></textarea>
+          <div style="margin-top:10px; text-align:right;">
+            <button class="btn" onclick="addHandover()">인수인계 등록</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;">
+          <div class="section-head">
+            <h3>진행 중</h3>
+            <span class="count" id="ho-pending-count">0건</span>
+          </div>
+          <div id="ho-pending-list"></div>
+          <div class="empty" id="ho-pending-empty" style="display:none;">진행 중인 인수인계 항목이 없습니다</div>
+        </div>
+
+        <div class="card">
+          <div class="section-head" id="ho-done-toggle" style="cursor:pointer;">
+            <h3>완료됨 <span style="color:var(--text-faint); font-weight:400;">▾</span></h3>
+            <span class="count" id="ho-done-count">0건</span>
+          </div>
+          <div id="ho-done-list"></div>
+          <div class="empty" id="ho-done-empty" style="display:none;">완료된 항목이 없습니다</div>
+        </div>
+      </div>
+
+      <div class="ho-sidebar-area">
+        <div class="card ho-alert-card" style="position:static;">
+          <div class="section-head"><h3>알림</h3></div>
+          <div id="ho-alerts"></div>
+          <div class="empty" id="ho-alerts-empty" style="display:none;">예정된 마감이 없습니다</div>
+        </div>
+
+        <!-- 임시 메모장 추가 영역 -->
+        <div class="card">
+          <div class="section-head">
+            <h3>임시 메모장</h3>
+            <span class="count" style="color:var(--text-faint); font-size:11px;">3일 후 자동 삭제</span>
+          </div>
+          <textarea id="memo-content" rows="2" placeholder="간단히 전달할 말을 적어두세요... (Enter 등록)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault(); addMemo();}"></textarea>
+          <div style="margin-top:8px; text-align:right;">
+            <button class="btn sm" onclick="addMemo()">등록</button>
+          </div>
+          <div id="memo-list" style="margin-top:12px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRAINING -->
+  <div class="view" id="view-training">
+    <div class="topbar">
+      <div>
+        <div class="page-title">훈련</div>
+        <div class="page-sub">엑셀에서 한 달 훈련표를 붙여넣으면 날짜에 맞는 팀 훈련이 자동으로 표시돼요</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <div class="section-head"><h3>엑셀에서 붙여넣기</h3></div>
+      <div class="tr-hint">열 순서: <b>연번 · 날짜 · 근무팀 · 훈련분야 · 팀 단위 훈련 · 개인 훈련 · 소요예정시간 · 직장훈련 교관</b> — 같은 날짜에 두 줄이 있으면 첫 줄은 오전 훈련, 둘째 줄은 오후 훈련으로 자동 매칭돼요</div>
+      <textarea id="tr-paste" rows="5" placeholder="데이터 예시 입력..."></textarea>
+      <div style="margin-top:10px; display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn ghost" onclick="clearTrainingPaste()">지우기</button>
+        <button class="btn" onclick="importTraining()">가져오기</button>
+      </div>
+      <div class="empty" id="tr-import-msg" style="display:none;"></div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <div class="section-head">
+        <h3>훈련 조회 <span style="font-size:12px; font-weight:400; color:var(--text-dim); margin-left:8px;">(조회된 박스를 클릭하면 즉시 양식으로 복사됩니다)</span></h3>
+      </div>
+      <div class="tr-nav">
+        <button class="tr-nav-btn" onclick="shiftTrainingDate(-1)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="tr-nav-date" id="tr-current-date">-</div>
+        <button class="tr-nav-btn" onclick="shiftTrainingDate(1)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+        <button class="btn ghost sm" onclick="goToTodayTraining()" style="margin-left:auto;">오늘로</button>
+      </div>
+
+      <div class="tr-today-card" id="tr-today-wrap">
+        <div class="empty" id="tr-today-empty" style="display:none;">등록된 훈련이 없습니다</div>
+        <div id="tr-today-content" style="display:none;">
+          <div class="tr-today-team" id="tr-today-team"></div>
+          <div id="tr-today-slots"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <h3>전체 훈련 일정</h3>
+        <span class="count" id="tr-total-count">0건</span>
+      </div>
+      <div class="tr-table-scroll">
+        <div class="tr-table-head">
+          <div>날짜</div><div>팀</div><div>훈련분야</div><div>팀 단위 훈련</div><div>개인 훈련</div><div>시간</div><div>교관</div><div></div>
+        </div>
+        <div id="tr-table-body"></div>
+      </div>
+      <div class="empty" id="tr-table-empty" style="display:none;">등록된 훈련 일정이 없습니다.</div>
+    </div>
+  </div>
+
+  <!-- PROJECTS -->
+  <div class="view" id="view-projects">
+    <div class="topbar">
+      <div>
+        <div class="page-title">월보 관리</div>
+        <div class="page-sub">월별 업무 보고서 완료 여부를 한 곳에서 관리하세요 (마우스 드래그로 순서 변경 가능)</div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:16px;">
+      <div class="quick-add" style="margin-bottom:0;">
+        <input type="text" id="proj-name" placeholder="월보 이름 (예: 7월 월보)">
+        <input type="text" id="proj-desc" placeholder="간단한 설명 (선택)" style="flex:1.4;">
+        <button class="btn" onclick="addProject()">월보 추가</button>
+      </div>
+    </div>
+    <div class="grid proj-grid" id="proj-list"></div>
+    <div class="empty" id="proj-empty" style="display:none;">등록된 월보가 없습니다</div>
+  </div>
+
+  <!-- DISPATCH -->
+  <div class="view" id="view-dispatch">
+    <div class="topbar">
+      <div>
+        <div class="page-title">출동</div>
+        <div class="page-sub">출동 종류별로 장소와 내용을 채우고 바로 복사해서 사용하세요 (데이터는 저장되지 않습니다)</div>
+      </div>
+    </div>
+    <div class="grid dispatch-grid">
+      <div class="card dispatch-card">
+        <div class="section-head"><h3>화재 출동함</h3></div>
+        <div class="dispatch-field">
+          <label>1. 장소</label>
+          <input type="text" class="text-input" id="dispatch-fire1-place" placeholder="출동 장소" onkeydown="handlePlaceEnter(event, 'dispatch-fire1-content')">
+        </div>
+        <div class="dispatch-field">
+          <label>2. 내용</label>
+          <textarea rows="3" id="dispatch-fire1-content" placeholder="출동 내용" onkeydown="handleContentEnter(event, 'fire1', '화재 출동함', this)"></textarea>
+        </div>
+        <button class="btn" id="btn-copy-fire1" onclick="copyDispatch('fire1','화재 출동함', this)">복사</button>
+      </div>
+      <div class="card dispatch-card">
+        <div class="section-head"><h3>구조 출동함</h3></div>
+        <div class="dispatch-field">
+          <label>1. 장소</label>
+          <input type="text" class="text-input" id="dispatch-rescue1-place" placeholder="출동 장소" onkeydown="handlePlaceEnter(event, 'dispatch-rescue1-content')">
+        </div>
+        <div class="dispatch-field">
+          <label>2. 내용</label>
+          <textarea rows="3" id="dispatch-rescue1-content" placeholder="출동 내용" onkeydown="handleContentEnter(event, 'rescue1', '구조 출동함', this)"></textarea>
+        </div>
+        <button class="btn" id="btn-copy-rescue1" onclick="copyDispatch('rescue1','구조 출동함', this)">복사</button>
+      </div>
+      <div class="card dispatch-card">
+        <div class="section-head"><h3>구급 출동함</h3></div>
+        <div class="dispatch-field">
+          <label>1. 장소</label>
+          <input type="text" class="text-input" id="dispatch-ems1-place" placeholder="출동 장소" onkeydown="handlePlaceEnter(event, 'dispatch-ems1-content')">
+        </div>
+        <div class="dispatch-field">
+          <label>2. 내용</label>
+          <textarea rows="3" id="dispatch-ems1-content" placeholder="출동 내용" onkeydown="handleContentEnter(event, 'ems1', '구급 출동함', this)"></textarea>
+        </div>
+        <button class="btn" id="btn-copy-ems1" onclick="copyDispatch('ems1','구급 출동함', this)">복사</button>
+      </div>
+      <div class="card dispatch-card">
+        <div class="section-head"><h3>기타안전 출동함</h3></div>
+        <div class="dispatch-field">
+          <label>1. 장소</label>
+          <input type="text" class="text-input" id="dispatch-safety1-place" placeholder="출동 장소" onkeydown="handlePlaceEnter(event, 'dispatch-safety1-content')">
+        </div>
+        <div class="dispatch-field">
+          <label>2. 내용</label>
+          <textarea rows="3" id="dispatch-safety1-content" placeholder="출동 내용" onkeydown="handleContentEnter(event, 'safety1', '기타안전 출동함', this)"></textarea>
+        </div>
+        <button class="btn" id="btn-copy-safety1" onclick="copyDispatch('safety1','기타안전 출동함', this)">복사</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JOURNAL 1/2/3팀 -->
+  <div class="view" id="view-journal-1">
+    <div class="topbar"><div><div class="page-title">근무일지 <span class="team-tag t1">1팀</span></div></div></div>
+    <div class="card" style="margin-bottom:16px;">
+      <input type="date" class="due-input ho-due" id="journal-date-1">
+      <textarea id="journal-content-1" rows="2" placeholder="내용 입력..."></textarea>
+      <div style="margin-top:10px; text-align:right;"><button class="btn" onclick="addJournal('1팀')">등록</button></div>
+    </div>
+    <div id="journal-list-1"></div>
+    <div class="empty" id="journal-empty-1" style="display:none;">내역이 없습니다</div>
+  </div>
+
+  <div class="view" id="view-journal-2">
+    <div class="topbar"><div><div class="page-title">근무일지 <span class="team-tag t2">2팀</span></div></div></div>
+    <div class="card" style="margin-bottom:16px;">
+      <input type="date" class="due-input ho-due" id="journal-date-2">
+      <textarea id="journal-content-2" rows="2" placeholder="내용 입력..."></textarea>
+      <div style="margin-top:10px; text-align:right;"><button class="btn" onclick="addJournal('2팀')">등록</button></div>
+    </div>
+    <div id="journal-list-2"></div>
+    <div class="empty" id="journal-empty-2" style="display:none;">내역이 없습니다</div>
+  </div>
+
+  <div class="view" id="view-journal-3">
+    <div class="topbar"><div><div class="page-title">근무일지 <span class="team-tag t3">3팀</span></div></div></div>
+    <div class="card" style="margin-bottom:16px;">
+      <input type="date" class="due-input ho-due" id="journal-date-3">
+      <textarea id="journal-content-3" rows="2" placeholder="내용 입력..."></textarea>
+      <div style="margin-top:10px; text-align:right;"><button class="btn" onclick="addJournal('3팀')">등록</button></div>
+    </div>
+    <div id="journal-list-3"></div>
+    <div class="empty" id="journal-empty-3" style="display:none;">내역이 없습니다</div>
+  </div>
+
+  <!-- NOTES 1/2/3팀 -->
+  <div class="view" id="view-notes-1">
+    <div class="topbar"><div><div class="page-title">노트 <span class="team-tag t1">1팀</span></div></div></div>
+    <div class="card" style="margin-bottom:16px;">
+      <textarea id="note-input-1" rows="2" placeholder="새 노트..."></textarea>
+      <div style="margin-top:10px; text-align:right;"><button class="btn" onclick="addNote('1팀')">저장</button></div>
+    </div>
+    <div class="sticker-board" id="note-list-1"></div>
+    <div class="empty" id="note-empty-1" style="display:none;">저장된 노트가 없습니다</div>
+  </div>
+
+  <div class="view" id="view-notes-2">
+    <div class="topbar"><div><div class="page-title">노트 <span class="team-tag t2">2팀</span></div></div></div>
+    <div class="card" style="margin-bottom:16px;">
+      <textarea id="note-input-2" rows="2" placeholder="새 노트..."></textarea>
+      <div style="margin-top:10px; text-align:right;"><button class="btn" onclick="addNote('2팀')">저장</button></div>
+    </div>
+    <div class="sticker-board" id="note-list-2"></div>
+    <div class="empty" id="note-empty-2" style="display:none;">저장된 노트가 없습니다</div>
+  </div>
+
+  <div class="view" id="view-notes-3">
+    <div class="topbar"><div><div class="page-title">노트 <span class="team-tag t3">3팀</span></div></div></div>
+    <div class="card" style="margin-bottom:16px;">
+      <textarea id="note-input-3" rows="2" placeholder="새 노트..."></textarea>
+      <div style="margin-top:10px; text-align:right;"><button class="btn" onclick="addNote('3팀')">저장</button></div>
+    </div>
+    <div class="sticker-board" id="note-list-3"></div>
+    <div class="empty" id="note-empty-3" style="display:none;">저장된 노트가 없습니다</div>
+  </div>
+
+  <!-- NOTICE -->
+  <div class="view" id="view-notice">
+    <div class="topbar">
+      <div>
+        <div class="page-title">공지사항</div>
+        <div class="page-sub">전체 중요 공지 및 전달 내용을 기록하고 확인하세요</div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom: 20px;">
+      <textarea id="notice-input" rows="3" placeholder="공지사항 내용을 입력하세요..."></textarea>
+      <div style="margin-top: 12px; text-align: right;">
+        <button class="btn" onclick="addNotice()">공지 등록</button>
+      </div>
+    </div>
+    <div id="notice-list" class="notice-feed"></div>
+    <div class="empty" id="notice-empty" style="display:none;">등록된 공지사항이 없습니다</div>
+  </div>
+
+</div>
+
+<div class="credit-footer">Created by CYC</div>
+
+<div id="toast-container"></div>
+
+<script>
+/* ---------------- State ---------------- */
+let state = {
+  handovers: [],
+  trainings: [],
+  projects: [], 
+  journals: [], 
+  notes: [],
+  notices: [],
+  memos: []
+};
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const todayStr = () => {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
+/* ---------------- Double Monitor Handling ---------------- */
+function setupMonitorPosition() {
+  if (window.screenX < window.screen.width) {
+    window.moveTo(window.screen.width + 10, 50);
+  }
+}
+
+/* ---------------- Storage ---------------- */
+async function loadState(){
+  setupMonitorPosition();
+  try{
+    const localBackup = localStorage.getItem('flow-state');
+    if(localBackup) {
+      state = Object.assign(state, JSON.parse(localBackup));
+    }
+    const res = await window.storage.get('flow-state', false);
+    if(res && res.value){
+      state = Object.assign(state, JSON.parse(res.value));
+    }
+  }catch(e){}
+
+  if(!state.memos) state.memos = [];
+  
+  // 3일 지난 임시 메모 청소 로직
+  const nowTime = Date.now();
+  state.memos = state.memos.filter(m => !m.expiryAt || m.expiryAt > nowTime);
+  
+  const urlParams = new URLSearchParams(window.location.search);
+  if(urlParams.get('view') === 'handover'){
+    switchView('handover');
+    window.history.replaceState({}, document.title, window.location.pathname);
+  }
+
+  renderAll();
+  renderSaveStatus();
+  renderTodayTeamIndicators();
+}
+
+function saveState(){
+  try{ 
+    const serialized = JSON.stringify(state);
+    const savedAt = new Date();
+    localStorage.setItem('flow-state', serialized);
+    localStorage.setItem('flow-last-saved-at', savedAt.toISOString());
+    renderSaveStatus(savedAt);
+    if(window.storage && typeof window.storage.set === 'function'){
+      window.storage.set('flow-state', serialized, false);
+    }
+    showSaveToast(savedAt);
+  } catch(e){}
+}
+
+function formatSavedTime(date){
+  return date.toLocaleTimeString('ko-KR', { hour12: false });
+}
+function renderSaveStatus(savedAt){
+  const status = document.getElementById('save-status');
+  if(!status) return;
+  const storedAt = savedAt || localStorage.getItem('flow-last-saved-at');
+  const date = storedAt instanceof Date ? storedAt : (storedAt ? new Date(storedAt) : null);
+  status.textContent = date && !Number.isNaN(date.getTime()) ? `저장됨 ${formatSavedTime(date)}` : '저장 기록 없음';
+}
+
+function showSaveToast(savedAt = new Date()) {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = 'toast-message';
+  toast.innerHTML = `<span class="toast-time">[${formatSavedTime(savedAt)}]</span> 성공적으로 자동 저장되었습니다.`;
+  container.appendChild(toast);
+  setTimeout(() => { toast.remove(); }, 3000);
+}
+
+function goToHandoverWithRefresh() {
+  window.location.href = window.location.pathname + '?view=handover';
+}
+
+/* ---------------- Nav ---------------- */
+function switchView(view){
+  document.querySelectorAll('.nav-item[data-view], .nav-subitem').forEach(i=>i.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  const navEl = document.querySelector(`[data-view="${view}"]`);
+  if(navEl) navEl.classList.add('active');
+  const viewEl = document.getElementById('view-'+view);
+  if(viewEl) viewEl.classList.add('active');
+}
+document.querySelectorAll('.nav-item[data-view]').forEach(item=>{
+  item.addEventListener('click', ()=> switchView(item.dataset.view));
+});
+document.querySelectorAll('.nav-submenu').forEach(submenu => {
+  submenu.querySelectorAll('.nav-subitem').forEach(item=>{
+    item.addEventListener('click', ()=> switchView(item.dataset.view));
+  });
+});
+document.getElementById('nav-journal-toggle').addEventListener('click', ()=>{
+  document.getElementById('nav-journal-toggle').classList.toggle('expanded');
+  document.getElementById('journal-submenu').classList.toggle('open');
+  switchView('journal-'+journalTeamNum[todayTeam()]);
+});
+document.getElementById('nav-notes-toggle').addEventListener('click', ()=>{
+  document.getElementById('nav-notes-toggle').classList.toggle('expanded');
+  document.getElementById('notes-submenu').classList.toggle('open');
+  switchView('notes-'+noteTeamNum[todayTeam()]);
+});
+
+/* ---------------- Team rotation ---------------- */
+const TEAM_CYCLE = ['1팀','2팀','3팀'];
+const TEAM_ANCHOR = new Date(2026, 6, 19);
+function getTeamForDate(dateInput = new Date()){
+  const source = dateInput instanceof Date ? dateInput : new Date(`${String(dateInput).slice(0,10)}T00:00:00`);
+  const d = new Date(source.getFullYear(), source.getMonth(), source.getDate());
+  const diffDays = Math.round((d - TEAM_ANCHOR) / 86400000);
+  const idx = ((diffDays % 3) + 3) % 3;
+  return TEAM_CYCLE[idx];
+}
+function todayTeam(){ return getTeamForDate(new Date()); }
+function renderTodayTeamIndicators(){
+  const team = todayTeam();
+  document.querySelectorAll('#journal-submenu .nav-subitem, #notes-submenu .nav-subitem').forEach(el=>{
+    el.classList.remove('today-team');
+  });
+  const jN = journalTeamNum[team], nN = noteTeamNum[team];
+  const jEl = document.querySelector(`[data-view="journal-${jN}"]`);
+  const nEl = document.querySelector(`[data-view="notes-${nN}"]`);
+  if(jEl) jEl.classList.add('today-team');
+  if(nEl) nEl.classList.add('today-team');
+}
+
+function updateClock(){
+  const now = new Date();
+  document.getElementById('sidebar-clock').textContent = now.toLocaleTimeString('ko-KR',{hour12:false});
+  document.getElementById('today-date').textContent = now.toLocaleDateString('ko-KR',{month:'long', day:'numeric', weekday:'long'});
+}
+setInterval(updateClock, 1000);
+
+/* ---------------- Training ---------------- */
+function parseDateCell(raw){
+  raw = (raw||'').trim(); if(!raw) return null;
+  let m = raw.match(/^(\d{4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})/);
+  if(m) return `${m[1]}-${String(m[2]).padStart(2,'0')}-${String(m[3]).padStart(2,'0')}`;
+  return null;
+}
+function parseTeamCell(raw){
+  raw = (raw||'').trim();
+  const m = raw.match(/([123])\s*팀?/);
+  return m ? m[1]+'팀' : (raw || '-');
+}
+function splitRow(line){
+  return line.includes('\t') ? line.split('\t') : line.split(/\s{2,}/);
+}
+function importTraining(){
+  const raw = document.getElementById('tr-paste').value;
+  const lines = raw.split('\n').map(l=>l.trim()).filter(l=>l.length);
+  const newEntries = [];
+  lines.forEach(line=>{
+    const cols = splitRow(line).map(c=>c.trim());
+    let offset = parseDateCell(cols[0]) ? 0 : (parseDateCell(cols[1]) ? 1 : -1);
+    if(offset === -1 || cols.length < offset + 7) return;
+    newEntries.push({
+      id:uid(), date:parseDateCell(cols[offset]), team:parseTeamCell(cols[offset+1]),
+      field:cols[offset+2]||'', teamTraining:cols[offset+3]||'', individualTraining:cols[offset+4]||'',
+      duration:cols[offset+5]||'', instructor:cols[offset+6]||''
+    });
+  });
+  state.trainings.push(...newEntries);
+  state.trainings.sort((a,b)=> a.date.localeCompare(b.date));
+  saveState(); renderTraining();
+}
+function clearTrainingPaste(){
+  document.getElementById('tr-paste').value = '';
+  document.getElementById('tr-import-msg').style.display = 'none';
+}
+function deleteTraining(id){
+  state.trainings = state.trainings.filter(t=>t.id!==id);
+  saveState(); renderTraining();
+}
+
+let trCurrentDate = todayStr();
+function shiftTrainingDate(delta){
+  const d = new Date(trCurrentDate+'T00:00:00');
+  d.setDate(d.getDate()+delta);
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,'0');
+  const day = String(d.getDate()).padStart(2,'0');
+  trCurrentDate = `${y}-${m}-${day}`;
+  renderTraining();
+}
+function goToTodayTraining(){ trCurrentDate = todayStr(); renderTraining(); }
+function fmtDateLabel(dateStr){
+  const d = new Date(dateStr+'T00:00:00');
+  return d.toLocaleDateString('ko-KR',{month:'long', day:'numeric', weekday:'short'});
+}
+const TRAINING_PLACE = '물금119안전센터';
+
+function copyTrainingSlot(type, event){
+  if(event) event.stopPropagation();
+  const sessions = state.trainings.filter(t=>t.date===trCurrentDate);
+  if(!sessions.length) return;
+
+  const key = type === 'team' ? 'teamTraining' : 'individualTraining';
+  const items = sessions.map(s => (s[key]||'').trim()).filter(v => v);
+  if(!items.length) return;
+
+  const bulletList = items.map(item => `      - ${item}`).join('\n');
+  const textToCopy = `■ 직장훈련 총량제 실시함.\n    1. 장소: ${TRAINING_PLACE}\n    2. 인원: \n    3. 내용\n${bulletList}`;
+
+  const label = type === 'team' ? '오전 훈련' : '오후 훈련';
+  const showToast = ()=>{
+    const toast = document.createElement('div'); toast.className = 'toast-message';
+    toast.innerHTML = `<span class="toast-time">[${formatSavedTime(new Date())}]</span> ${label} 내용이 양식에 맞춰 복사되었습니다.`;
+    document.getElementById('toast-container').appendChild(toast);
+    setTimeout(() => { toast.remove(); }, 3000);
+  };
+
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(textToCopy).then(showToast).catch(()=>{
+      const ta = document.createElement('textarea'); ta.value = textToCopy;
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast();
+    });
+  } else {
+    const ta = document.createElement('textarea'); ta.value = textToCopy;
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast();
+  }
+}
+
+function renderTraining(){
+  document.getElementById('tr-current-date').textContent = fmtDateLabel(trCurrentDate);
+  const sessions = state.trainings.filter(t=>t.date===trCurrentDate);
+  document.getElementById('tr-today-empty').style.display = sessions.length ? 'none':'block';
+  document.getElementById('tr-today-content').style.display = sessions.length ? 'block':'none';
+
+  if(sessions.length){
+    const teamClass = {'1팀':'t1', '2팀':'t2', '3팀':'t3'};
+    document.getElementById('tr-today-team').innerHTML = `<span class="team-tag ${teamClass[sessions[0].team]||'t1'}">${escapeHtml(sessions[0].team)}</span>`;
+
+    const fieldRows = (key)=> sessions.map(s=>`
+        <div class="tr-detail-row"><div class="tr-detail-key">${escapeHtml(s.field||'-')}</div><div class="tr-detail-val">${escapeHtml(s[key]||'-')}</div></div>
+      `).join('');
+
+    document.getElementById('tr-today-slots').innerHTML = `
+      <div class="tr-slot" onclick="copyTrainingSlot('team', event)">
+        <div class="tr-slot-label">오전 훈련 <span class="tr-slot-copy-hint">— 클릭하여 복사</span></div>
+        ${fieldRows('teamTraining')}
+      </div>
+      <div class="tr-slot" onclick="copyTrainingSlot('individual', event)">
+        <div class="tr-slot-label">오후 훈련 <span class="tr-slot-copy-hint">— 클릭하여 복사</span></div>
+        ${fieldRows('individualTraining')}
+      </div>
+    `;
+  }
+
+  const body = document.getElementById('tr-table-body');
+  document.getElementById('tr-table-empty').style.display = state.trainings.length ? 'none':'block';
+  document.getElementById('tr-total-count').textContent = state.trainings.length+'건';
+  const teamClass = {'1팀':'t1', '2팀':'t2', '3팀':'t3'};
+  body.innerHTML = state.trainings.map(t=>`
+    <div class="tr-row ${t.date===todayStr()?'is-today':''}">
+      <div class="tr-date">${t.date}</div>
+      <div><span class="team-tag ${teamClass[t.team]||'t1'}">${escapeHtml(t.team)}</span></div>
+      <div>${escapeHtml(t.field||'-')}</div>
+      <div>${escapeHtml(t.teamTraining||'-')}</div>
+      <div>${escapeHtml(t.individualTraining||'-')}</div>
+      <div>${escapeHtml(t.duration||'-')}</div>
+      <div class="tr-instructor">${escapeHtml(t.instructor||'-')}</div>
+      <div class="icon-btn" onclick="deleteTraining('${t.id}')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ---------------- Handover ---------------- */
+const teamClass = {'1팀':'t1', '2팀':'t2', '3팀':'t3'};
+function addHandover(){
+  const due = document.getElementById('ho-due').value;
+  const content = document.getElementById('ho-content');
+  if(!content.value.trim()) return;
+  state.handovers.unshift({id:uid(), team:getTeamForDate(todayStr()), due, text:content.value.trim(), done:false, doneAt:null});
+  content.value=''; document.getElementById('ho-due').value='';
+  saveState(); renderHandovers();
+}
+function toggleHandover(id){
+  const h = state.handovers.find(h=>h.id===id); if(!h) return;
+  h.done = !h.done;
+  h.doneAt = h.done ? new Date().toLocaleDateString('ko-KR',{month:'short', day:'numeric'}) : null;
+  saveState(); renderHandovers();
+}
+function deleteHandover(id){
+  state.handovers = state.handovers.filter(h=>h.id!==id);
+  saveState(); renderHandovers();
+}
+function updateHandoverText(id, el){
+  const h = state.handovers.find(h=>h.id===id); if(!h) return;
+  h.text = el.innerText.trim() || h.text; saveState();
+}
+function updateHandoverDue(id, val){
+  const h = state.handovers.find(h=>h.id===id); if(!h) return;
+  h.due = val; saveState(); renderHandovers();
+}
+function dueFlag(due){
+  if(!due) return null;
+  const diff = Math.round((new Date(due) - new Date(todayStr())) / 86400000);
+  if(diff < 0) return {type:'overdue', label:`기한 초과`};
+  if(diff === 0) return {type:'today', label:'오늘 마감'};
+  return {type:'soon', label:`D-${diff}`};
+}
+function hoRowHtml(h, editable){
+  const flag = dueFlag(h.due);
+  return `
+    <div class="ho-row">
+      <div class="checkbox ${h.done?'checked':''}" onclick="toggleHandover('${h.id}')">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 12l5 5L20 6"/></svg>
+      </div>
+      <div class="ho-body">
+        ${editable ? `<div class="ho-content" contenteditable="true" onblur="updateHandoverText('${h.id}', this)">${escapeHtml(h.text)}</div>` : `<div class="ho-content ${h.done?'done':''}">${escapeHtml(h.text)}</div>`}
+        <div class="ho-meta">
+          <span class="team-tag ${teamClass[h.team]||'t1'}">${escapeHtml(h.team)}</span>
+          ${editable ? `<input type="date" class="due-input ho-inline-due" value="${h.due||''}" onchange="updateHandoverDue('${h.id}', this.value)">` : (h.due ? `<span class="ho-due-tag">마감 ${h.due}</span>` : '')}
+          ${(flag && !h.done) ? `<span class="due-flag ${flag.type}">${flag.label}</span>` : ''}
+          ${h.done ? `<span class="ho-writer-tag">· ${h.doneAt} 완료</span>` : ''}
+        </div>
+      </div>
+      <div class="icon-btn" onclick="deleteHandover('${h.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></div>
+    </div>`;
+}
+function renderHandovers(){
+  document.getElementById('ho-current-team-badge').innerHTML = `오늘 담당 <span class="team-tag ${teamClass[getTeamForDate(todayStr())]}">${getTeamForDate(todayStr())}</span>`;
+  const pending = state.handovers.filter(h=>!h.done);
+  const done = state.handovers.filter(h=>h.done);
+  document.getElementById('ho-pending-list').innerHTML = pending.map(h=>hoRowHtml(h, true)).join('');
+  document.getElementById('ho-pending-empty').style.display = pending.length? 'none':'block';
+  document.getElementById('ho-pending-count').textContent = pending.length+'건';
+  document.getElementById('ho-done-list').innerHTML = done.map(h=>hoRowHtml(h, false)).join('');
+  document.getElementById('ho-done-empty').style.display = done.length? 'none':'block';
+  document.getElementById('ho-done-count').textContent = done.length+'건';
+  document.getElementById('nav-handover-count').textContent = pending.length;
+  renderAlerts(pending);
+}
+function renderAlerts(pending){
+  const groups = {overdue:[], today:[], soon:[]};
+  pending.forEach(h=>{ const flag = dueFlag(h.due); if(flag && groups[flag.type]) groups[flag.type].push(h); });
+  const titles = {overdue:'기한 초과', today:'오늘 마감', soon:'곧 마감'};
+  const wrap = document.getElementById('ho-alerts');
+  wrap.innerHTML = ['overdue','today','soon'].filter(k=>groups[k].length).map(k=>`
+    <div class="alert-group">
+      <div class="alert-group-title ${k}"><span class="dot"></span>${titles[k]} (${groups[k].length})</div>
+      ${groups[k].map(h=>`<div class="alert-item ${k}"><div class="alert-item-text">${escapeHtml(h.text)}</div></div>`).join('')}
+    </div>
+  `).join('');
+  document.getElementById('ho-alerts-empty').style.display = (groups.overdue.length+groups.today.length+groups.soon.length)? 'none':'block';
+}
+document.getElementById('ho-done-toggle').addEventListener('click', ()=>{
+  const list = document.getElementById('ho-done-list');
+  list.style.display = (list.style.display==='none') ? 'block' : 'none';
+});
+
+/* ---------------- Temporary Notepad Logic ---------------- */
+function addMemo() {
+  const input = document.getElementById('memo-content');
+  const text = input.value.trim();
+  if (!text) return;
+  
+  const created = Date.now();
+  const expiryAt = created + (3 * 24 * 60 * 60 * 1000); // 3일 후 만료 타임스탬프
+  
+  state.memos.unshift({
+    id: uid(),
+    text: text,
+    date: new Date().toLocaleDateString('ko-KR', {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'}),
+    expiryAt: expiryAt
+  });
+  
+  input.value = '';
+  saveState();
+  renderMemos();
+}
+
+function deleteMemo(id) {
+  state.memos = state.memos.filter(m => m.id !== id);
+  saveState();
+  renderMemos();
+}
+
+function renderMemos() {
+  const container = document.getElementById('memo-list');
+  if (!state.memos || state.memos.length === 0) {
+    container.innerHTML = '<div class="empty" style="padding:10px 0;">작성된 메모가 없습니다</div>';
+    return;
+  }
+  
+  container.innerHTML = state.memos.map(m => `
+    <div class="memo-item">
+      <div class="memo-top">
+        <span class="memo-date">${m.date}</span>
+        <div class="icon-btn" onclick="deleteMemo('${m.id}')" style="width:18px; height:18px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+        </div>
+      </div>
+      <div class="memo-text">${escapeHtml(m.text)}</div>
+    </div>
+  `).join('');
+}
+
+/* ---------------- Projects (월보 관리) ---------------- */
+function addProject(){
+  const name = document.getElementById('proj-name');
+  const desc = document.getElementById('proj-desc');
+  if(!name.value.trim()) return;
+  state.projects.unshift({id:uid(), name:name.value.trim(), desc:desc.value.trim(), done: false, colorClass: 'color-p1'});
+  name.value=''; desc.value='';
+  saveState(); renderProjects();
+}
+function toggleProjectDone(id){
+  const p = state.projects.find(p=>p.id===id);
+  if(p){ p.done = !p.done; saveState(); renderProjects(); }
+}
+function changeProjectColor(id, colorClass){
+  const p = state.projects.find(p=>p.id===id);
+  if(p){ p.colorClass = colorClass; saveState(); renderProjects(); }
+}
+function deleteProject(id){
+  state.projects = state.projects.filter(p=>p.id!==id);
+  saveState(); renderProjects();
+}
+function renderProjects(){
+  const list = document.getElementById('proj-list');
+  document.getElementById('proj-empty').style.display = state.projects.length? 'none':'block';
+  
+  list.innerHTML = state.projects.map(p=>`
+    <div class="card proj-card ${p.colorClass || 'color-p1'}" draggable="true" data-id="${p.id}">
+      <div class="proj-top">
+        <div class="proj-name">${escapeHtml(p.name)}</div>
+        <div class="icon-btn" onclick="deleteProject('${p.id}')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+        </div>
+      </div>
+      <div class="proj-desc">${escapeHtml(p.desc || '설명 없음')}</div>
+      <div class="proj-meta">
+        <span style="font-weight:700; color:${p.done ? '#1E2E26' : '#3A2422'}">
+          상태: ${p.done ? '이번달 완료' : '미완료'}
+        </span>
+      </div>
+      <div class="color-picker-container" onclick="event.stopPropagation();">
+        <div class="color-dot color-p1 ${p.colorClass==='color-p1'?'active':''}" onclick="changeProjectColor('${p.id}', 'color-p1')"></div>
+        <div class="color-dot color-p2 ${p.colorClass==='color-p2'?'active':''}" onclick="changeProjectColor('${p.id}', 'color-p2')"></div>
+        <div class="color-dot color-p3 ${p.colorClass==='color-p3'?'active':''}" onclick="changeProjectColor('${p.id}', 'color-p3')"></div>
+        <div class="color-dot color-p4 ${p.colorClass==='color-p4'?'active':''}" onclick="changeProjectColor('${p.id}', 'color-p4')"></div>
+        <div class="color-dot color-p5 ${p.colorClass==='color-p5'?'active':''}" onclick="changeProjectColor('${p.id}', 'color-p5')"></div>
+      </div>
+      <div class="proj-actions">
+        <button class="btn ${p.done ? 'ghost' : 'success'} sm" onclick="toggleProjectDone('${p.id}')">
+          ${p.done ? '미완료 처리' : '완료하기'}
+        </button>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('nav-proj-count').textContent = state.projects.length;
+  setupDragAndDrop(list, state.projects, 'projects');
+}
+
+/* ---------------- Journal (근무일지) ---------------- */
+const journalTeamNum = {'1팀':'1', '2팀':'2', '3팀':'3'};
+function addJournal(team){
+  const n = journalTeamNum[team];
+  const content = document.getElementById('journal-content-'+n);
+  if(!content.value.trim()) return;
+  state.journals.unshift({id:uid(), team, date:document.getElementById('journal-date-'+n).value||todayStr(), text:content.value.trim()});
+  content.value=''; saveState(); renderJournals();
+}
+function deleteJournal(id){
+  state.journals = state.journals.filter(j=>j.id!==id); saveState(); renderJournals();
+}
+function updateJournalText(id, el){
+  const j = state.journals.find(j=>j.id===id); if(j) { j.text = el.innerText.trim()||j.text; saveState(); }
+}
+function copyToClipboard(text, btn){
+  const done = ()=>{
+    const original = btn.innerHTML;
+    btn.classList.add('copied');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 12l5 5L20 6"/></svg>';
+    setTimeout(()=>{ btn.innerHTML = original; btn.classList.remove('copied'); }, 1100);
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(()=>fallbackCopy(text, done));
+  } else { fallbackCopy(text, done); }
+}
+function fallbackCopy(text, done){
+  const ta = document.createElement('textarea'); ta.value = text;
+  document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+  done(); document.body.removeChild(ta);
+}
+function copyJournalText(text, event){
+  event.stopPropagation();
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(()=>{
+      const toast = document.createElement('div'); toast.className = 'toast-message';
+      toast.innerHTML = `<span class="toast-time">[${formatSavedTime(new Date())}]</span> 근무일지가 복사되었습니다.`;
+      document.getElementById('toast-container').appendChild(toast);
+      setTimeout(() => { toast.remove(); }, 3000);
+    });
+  }
+}
+function renderJournals(){
+  ['1팀','2팀','3팀'].forEach(team=>{
+    const n = journalTeamNum[team];
+    const entries = state.journals.filter(j=>j.team===team);
+    const container = document.getElementById('journal-list-'+n);
+    container.innerHTML = entries.map(j=>`
+      <div class="card journal-card" draggable="true" data-id="${j.id}" onclick="copyJournalText('${j.text.replace(/'/g, "\\'")}', event)">
+        <div class="journal-top">
+          <div class="journal-date">${j.date}</div>
+          <div class="icon-btn" onclick="deleteJournal('${j.id}'); event.stopPropagation();"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></div>
+        </div>
+        <div class="journal-text" contenteditable="true" onblur="updateJournalText('${j.id}', this); event.stopPropagation();">${escapeHtml(j.text)}</div>
+      </div>
+    `).join('');
+    document.getElementById('journal-empty-'+n).style.display = entries.length? 'none':'block';
+    document.getElementById('nav-journal-'+n+'-count').textContent = entries.length;
+    
+    setupDragAndDrop(container, state.journals, 'journal', team);
+  });
+}
+
+/* ---------------- Dispatch (출동) ---------------- */
+function handlePlaceEnter(event, targetContentId) {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    document.getElementById(targetContentId).focus();
+  }
+}
+function handleContentEnter(event, type, title, textareaEl) {
+  if (event.key === 'Enter' && !event.shiftKey) {
+    event.preventDefault();
+    const btn = document.getElementById('btn-copy-' + type);
+    copyDispatch(type, title, btn);
+  }
+}
+
+/* ---------------- Notes ---------------- */
+const noteTeamNum = {'1팀':'1', '2팀':'2', '3팀':'3'};
+function addNote(team){
+  const n = noteTeamNum[team]; const input = document.getElementById('note-input-'+n);
+  if(!input.value.trim()) return;
+  state.notes.unshift({id:uid(), team, text:input.value.trim(), date: new Date().toLocaleDateString('ko-KR',{month:'short', day:'numeric'}), colorClass: 'color-p1'});
+  input.value=''; saveState(); renderNotes();
+}
+function deleteNote(id){ state.notes = state.notes.filter(n=>n.id!==id); saveState(); renderNotes(); }
+function changeNoteColor(id, colorClass){
+  const n = state.notes.find(note=>note.id===id);
+  if(n){ n.colorClass = colorClass; saveState(); renderNotes(); }
+}
+function copyNoteText(text, event){
+  event.stopPropagation();
+  navigator.clipboard.writeText(text).then(()=>{
+    const toast = document.createElement('div'); toast.className = 'toast-message';
+    toast.innerHTML = `노트가 복사되었습니다.`; document.getElementById('toast-container').appendChild(toast);
+    setTimeout(() => { toast.remove(); }, 2000);
+  });
+}
+function renderNotes(){
+  ['1팀','2팀','3팀'].forEach(team=>{
+    const n = noteTeamNum[team]; const entries = state.notes.filter(note=>note.team===team);
+    const board = document.getElementById('note-list-'+n);
+    
+    board.innerHTML = entries.map(note=>`
+      <div class="note-card ${note.colorClass || 'color-p1'}" draggable="true" data-id="${note.id}" onclick="copyNoteText('${note.text.replace(/'/g, "\\'")}', event)">
+        <div class="note-text">${escapeHtml(note.text)}</div>
+        <div class="color-picker-container" onclick="event.stopPropagation();" style="margin-bottom: 4px;">
+          <div class="color-dot color-p1 ${note.colorClass==='color-p1'?'active':''}" onclick="changeNoteColor('${note.id}', 'color-p1')"></div>
+          <div class="color-dot color-p2 ${note.colorClass==='color-p2'?'active':''}" onclick="changeNoteColor('${note.id}', 'color-p2')"></div>
+          <div class="color-dot color-p3 ${note.colorClass==='color-p3'?'active':''}" onclick="changeNoteColor('${note.id}', 'color-p3')"></div>
+          <div class="color-dot color-p4 ${note.colorClass==='color-p4'?'active':''}" onclick="changeNoteColor('${note.id}', 'color-p4')"></div>
+          <div class="color-dot color-p5 ${note.colorClass==='color-p5'?'active':''}" onclick="changeNoteColor('${note.id}', 'color-p5')"></div>
+        </div>
+        <div class="note-foot">
+          <span class="note-date">${note.date}</span>
+          <div class="icon-btn" onclick="deleteNote('${note.id}'); event.stopPropagation();"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></div>
+        </div>
+      </div>
+    `).join('');
+    document.getElementById('note-empty-'+n).style.display = entries.length? 'none':'block';
+    document.getElementById('nav-notes-'+n+'-count').textContent = entries.length;
+    
+    setupDragAndDrop(board, state.notes, 'notes', team);
+  });
+}
+
+/* ---------------- Drag and Drop Logic ---------------- */
+function setupDragAndDrop(container, dataArr, type, currentTeam = null) {
+  const draggables = container.querySelectorAll('[draggable="true"]');
+  
+  draggables.forEach(draggable => {
+    draggable.addEventListener('dragstart', (e) => {
+      draggable.classList.add('dragging');
+      e.dataTransfer.setData('text/plain', draggable.dataset.id);
+    });
+
+    draggable.addEventListener('dragend', () => {
+      draggable.classList.remove('dragging');
+      
+      // 현재 UI 정렬 기반으로 순서 재매핑 및 데이터 동기화
+      const currentElements = [...container.querySelectorAll('[draggable="true"]')];
+      const newIds = currentElements.map(el => el.dataset.id);
+      
+      if(type === 'projects') {
+        state.projects.sort((a, b) => newIds.indexOf(a.id) - newIds.indexOf(b.id));
+      } else if (type === 'notes') {
+        // 특정 팀 소속 노트들만 순서 편집 후 전체배열에 역배치
+        const teamNotes = state.notes.filter(n => n.team === currentTeam);
+        const nonTeamNotes = state.notes.filter(n => n.team !== currentTeam);
+        teamNotes.sort((a, b) => newIds.indexOf(a.id) - newIds.indexOf(b.id));
+        state.notes = [...teamNotes, ...nonTeamNotes];
+      } else if (type === 'notice') {
+        state.notices.sort((a, b) => newIds.indexOf(a.id) - newIds.indexOf(b.id));
+      } else if (type === 'journal') {
+        const teamJournals = state.journals.filter(j => j.team === currentTeam);
+        const nonTeamJournals = state.journals.filter(j => j.team !== currentTeam);
+        teamJournals.sort((a, b) => newIds.indexOf(a.id) - newIds.indexOf(b.id));
+        state.journals = [...teamJournals, ...nonTeamJournals];
+      }
+      saveState();
+    });
+  });
+
+  container.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    const afterElement = getDragAfterElement(container, e.clientX, e.clientY);
+    const dragging = container.querySelector('.dragging');
+    if (!dragging) return;
+    if (afterElement == null) {
+      container.appendChild(dragging);
+    } else {
+      container.insertBefore(dragging, afterElement);
+    }
+  });
+}
+
+function getDragAfterElement(container, x, y) {
+  const draggableElements = [...container.querySelectorAll('[draggable="true"]:not(.dragging)')];
+  
+  return draggableElements.reduce((closest, child) => {
+    const box = child.getBoundingClientRect();
+    const offsetX = x - box.left - box.width / 2;
+    const offsetY = y - box.top - box.height / 2;
+    
+    // 격자(Grid) 배치와 스티커보드 유연성 대응을 위해 거리 계산식 적용
+    const distance = Math.pow(offsetX, 2) + Math.pow(offsetY, 2);
+    
+    if (closest.distance === undefined || distance < closest.distance) {
+      // 마우스가 요소의 중심점 기준 우측/하단에 더 가까운지 판별하여 매칭
+      if (x < box.left + box.width / 2 || y < box.top + box.height / 2) {
+        return { distance: distance, element: child };
+      } else {
+        return closest;
+      }
+    } else {
+      return closest;
+    }
+  }, { distance: undefined }).element;
+}
+
+function copyDispatch(type, title, btn){
+  const place = document.getElementById('dispatch-'+type+'-place').value.trim();
+  const content = document.getElementById('dispatch-'+type+'-content').value.trim();
+  const text = `${title}\n\n1. 장소: ${place}\n2. 내용: ${content}`;
+  copyToClipboard(text, btn);
+  
+  const toast = document.createElement('div');
+  toast.className = 'toast-message';
+  toast.innerHTML = `<span class="toast-time">[${formatSavedTime(new Date())}]</span> ${title} 내용이 복사되었습니다.`;
+  document.getElementById('toast-container').appendChild(toast);
+  setTimeout(() => { toast.remove(); }, 2000);
+}
+
+/* ---------------- Notice ---------------- */
+function addNotice(){
+  const input = document.getElementById('notice-input');
+  if(!input.value.trim()) return;
+  state.notices.unshift({
+    id: uid(),
+    text: input.value.trim(),
+    date: todayStr()
+  });
+  input.value = '';
+  saveState();
+  renderNotices();
+}
+function deleteNotice(id){
+  state.notices = state.notices.filter(n => n.id !== id);
+  saveState();
+  renderNotices();
+}
+function renderNotices(){
+  const list = document.getElementById('notice-list');
+  const empty = document.getElementById('notice-empty');
+  const countBadge = document.getElementById('nav-notice-count');
+  
+  if(!state.notices) state.notices = [];
+  countBadge.textContent = state.notices.length;
+  
+  if(state.notices.length === 0){
+    empty.style.display = 'block';
+    list.innerHTML = '';
+    return;
+  }
+  empty.style.display = 'none';
+  
+  list.innerHTML = state.notices.map(n => `
+    <div class="notice-card" draggable="true" data-id="${n.id}">
+      <div class="notice-top">
+        <div class="notice-meta-left">
+          <span class="notice-pin-icon">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z"/></svg>
+          </span>
+          <span class="notice-date">${n.date}</span>
+        </div>
+        <div class="icon-btn" onclick="deleteNotice('${n.id}')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+        </div>
+      </div>
+      <div class="notice-text">${escapeHtml(n.text)}</div>
+    </div>
+  `).join('');
+  
+  setupDragAndDrop(list, state.notices, 'notice');
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div'); div.textContent = str; return div.innerHTML;
+}
+
+function renderAll(){
+  renderHandovers(); renderTraining(); renderProjects(); renderJournals(); renderNotes(); renderNotices(); renderMemos();
+}
+
+updateClock(); loadState();
+</script>
+</body>
+</html>
