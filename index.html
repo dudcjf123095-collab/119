@@ -493,12 +493,20 @@
   .color-p3 { background-color: #E2F0D9 !important; } /* 그린 */
   .color-p4 { background-color: #F8E2E2 !important; } /* 핑크/레드 */
   .color-p5 { background-color: #E8DFF5 !important; } /* 퍼플 */
+  .color-y  { background-color: #FBE79A !important; } /* 옐로우 (노트 기본색) */
   .color-p1 .proj-name, .color-p1 .proj-desc, .color-p1 .proj-meta,
   .color-p2 .proj-name, .color-p2 .proj-desc, .color-p2 .proj-meta,
   .color-p3 .proj-name, .color-p3 .proj-desc, .color-p3 .proj-meta,
   .color-p4 .proj-name, .color-p4 .proj-desc, .color-p4 .proj-meta,
-  .color-p5 .proj-name, .color-p5 .proj-desc, .color-p5 .proj-meta { color: #211D14 !important; }
-  .color-p1 .icon-btn, .color-p2 .icon-btn, .color-p3 .icon-btn, .color-p4 .icon-btn, .color-p5 .icon-btn { color: rgba(33,29,20,.55) !important; }
+  .color-p5 .proj-name, .color-p5 .proj-desc, .color-p5 .proj-meta,
+  .color-y  .proj-name, .color-y  .proj-desc, .color-y  .proj-meta { color: #211D14 !important; }
+  .color-p1 .icon-btn, .color-p2 .icon-btn, .color-p3 .icon-btn, .color-p4 .icon-btn, .color-p5 .icon-btn, .color-y .icon-btn { color: rgba(33,29,20,.55) !important; }
+
+  .proj-name[contenteditable="true"], .proj-desc[contenteditable="true"]{
+    cursor:text; border-radius:4px; padding:1px 3px; margin:-1px -3px; outline:none;
+  }
+  .proj-name[contenteditable="true"]:hover, .proj-desc[contenteditable="true"]:hover{background:rgba(0,0,0,.06);}
+  .proj-name[contenteditable="true"]:focus, .proj-desc[contenteditable="true"]:focus{background:rgba(255,255,255,.55); box-shadow:0 0 0 1px rgba(0,0,0,.25);}
 
   .quick-add input[type="text"], .text-input {
     background:var(--surface-2); border:1px solid var(--border); color:var(--text);
@@ -557,10 +565,45 @@
   }
   .note-card:hover{transform:rotate(0deg) scale(1.06); box-shadow:4px 10px 22px rgba(0,0,0,.5); z-index:5;}
   .note-text{flex:1; font-size:13px; color:#211D14; line-height:1.55; white-space:pre-wrap; word-break:break-word; font-weight:500;}
+  .note-text[contenteditable="true"]{cursor:text; border-radius:4px; padding:1px 3px; margin:-1px -3px; outline:none;}
+  .note-text[contenteditable="true"]:hover{background:rgba(0,0,0,.06);}
+  .note-text[contenteditable="true"]:focus{background:rgba(255,255,255,.55); box-shadow:0 0 0 1px rgba(0,0,0,.25);}
   .note-foot{display:flex; justify-content:space-between; align-items:center; margin-top:10px; padding-top:8px; border-top:1px solid rgba(0,0,0,.15);}
   .note-date{font-size:10.5px; color:rgba(33,29,20,.65); font-family:'JetBrains Mono',monospace; font-weight:600;}
   .note-card .icon-btn{color:rgba(33,29,20,.55);}
   .note-card .icon-btn:hover{color:var(--red); background:rgba(0,0,0,.12);}
+
+  /* ---------- Excel Pad ---------- */
+  .excel-toolbar{display:flex; gap:8px; flex-wrap:wrap; align-items:center;}
+  .excel-hint{margin-left:auto; font-size:11px; color:var(--text-faint); font-family:'JetBrains Mono',monospace; white-space:nowrap;}
+  .excel-scroll{overflow:auto; max-height:calc(100vh - 260px);}
+  .excel-table{border-collapse:collapse; width:max-content; min-width:100%; font-family:'JetBrains Mono',monospace; font-size:12.5px;}
+  .excel-table td, .excel-table th{
+    border:1px solid var(--border-soft);
+    padding:6px 9px;
+    min-width:92px;
+    max-width:280px;
+    white-space:pre-wrap;
+    word-break:break-word;
+    color:var(--text);
+    vertical-align:top;
+  }
+  .excel-table th{
+    background:var(--surface-2);
+    color:var(--text-dim);
+    font-weight:600;
+    text-align:center;
+    user-select:none;
+    cursor:default;
+    min-width:38px;
+    position:sticky; top:0; z-index:2;
+  }
+  .excel-table th:first-child{left:0; z-index:3; min-width:40px;}
+  .excel-table td.excel-cell{cursor:cell; outline:none;}
+  .excel-table td.excel-cell.num{text-align:right;}
+  .excel-table td.excel-cell.txt{text-align:left;}
+  .excel-table td.excel-cell:focus{box-shadow:inset 0 0 0 1.5px var(--accent); background:var(--surface-2);}
+  .excel-table td.excel-cell.selected{background:var(--accent-soft);}
 
   /* ---------- Notice view ---------- */
   .notice-feed {
@@ -761,6 +804,9 @@
       <div class="nav-subitem" data-view="notes-3">
         <span class="team-tag t3" style="flex-shrink:0;">3팀</span> 노트
         <span class="nav-count" id="nav-notes-3-count">0</span>
+      </div>
+      <div class="nav-subitem" data-view="excel-pad">
+        <span style="flex-shrink:0;">📊</span> Excel Pad
       </div>
     </div>
     <div class="nav-item" data-view="notice">
@@ -1049,6 +1095,31 @@
     <div class="empty" id="note-empty-3" style="display:none;">저장된 노트가 없습니다</div>
   </div>
 
+  <!-- EXCEL PAD -->
+  <div class="view" id="view-excel-pad">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Excel Pad</div>
+        <div class="page-sub">실제 엑셀처럼 표를 붙여넣고 편집하세요 (드래그 선택, Ctrl+A/C/V 지원, 자동 저장)</div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:16px;">
+      <div class="excel-toolbar">
+        <button class="btn ghost sm" onclick="excelAddRow()">행 추가</button>
+        <button class="btn ghost sm" onclick="excelAddCol()">열 추가</button>
+        <button class="btn ghost sm" onclick="excelDeleteRow()">행 삭제</button>
+        <button class="btn ghost sm" onclick="excelDeleteCol()">열 삭제</button>
+        <button class="btn ghost sm" onclick="excelClearAll()">전체 지우기</button>
+        <span class="excel-hint">Ctrl+A 전체선택 · Ctrl+C 복사 · Ctrl+V 붙여넣기 (Excel과 상호 호환)</span>
+      </div>
+    </div>
+    <div class="card" style="padding:0;">
+      <div class="excel-scroll">
+        <table id="excel-table" class="excel-table"></table>
+      </div>
+    </div>
+  </div>
+
   <!-- NOTICE -->
   <div class="view" id="view-notice">
     <div class="topbar">
@@ -1082,7 +1153,8 @@ let state = {
   journals: [], 
   notes: [],
   notices: [],
-  memos: []
+  memos: [],
+  excelPad: null
 };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 const todayStr = () => {
@@ -1115,6 +1187,7 @@ async function loadState(){
   }catch(e){}
 
   if(!state.memos) state.memos = [];
+  ensureExcelPad();
   
   // 3일 지난 임시 메모 청소 로직
   const nowTime = Date.now();
@@ -1520,6 +1593,26 @@ function deleteProject(id){
   state.projects = state.projects.filter(p=>p.id!==id);
   saveState(); renderProjects();
 }
+function updateProjectName(id, el){
+  const p = state.projects.find(p=>p.id===id);
+  if(p){ p.name = el.innerText.trim() || p.name; saveState(); }
+}
+function updateProjectDesc(id, el){
+  const p = state.projects.find(p=>p.id===id);
+  if(p){ const t = el.innerText.trim(); p.desc = (t === '설명 없음') ? '' : t; saveState(); }
+}
+function copyProjectText(id, btn, event){
+  event.stopPropagation();
+  const p = state.projects.find(p=>p.id===id);
+  if(!p) return;
+  const text = p.desc ? `${p.name}\n${p.desc}` : p.name;
+  copyToClipboard(text, btn);
+  const toast = document.createElement('div');
+  toast.className = 'toast-message';
+  toast.innerHTML = `<span class="toast-time">[${formatSavedTime(new Date())}]</span> 월보 내용이 복사되었습니다.`;
+  document.getElementById('toast-container').appendChild(toast);
+  setTimeout(() => { toast.remove(); }, 2000);
+}
 function renderProjects(){
   const list = document.getElementById('proj-list');
   document.getElementById('proj-empty').style.display = state.projects.length? 'none':'block';
@@ -1527,12 +1620,17 @@ function renderProjects(){
   list.innerHTML = state.projects.map(p=>`
     <div class="card proj-card ${p.colorClass || 'color-p1'}" draggable="true" data-id="${p.id}">
       <div class="proj-top">
-        <div class="proj-name">${escapeHtml(p.name)}</div>
-        <div class="icon-btn" onclick="deleteProject('${p.id}')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+        <div class="proj-name" contenteditable="true" onclick="event.stopPropagation();" onblur="updateProjectName('${p.id}', this); event.stopPropagation();">${escapeHtml(p.name)}</div>
+        <div style="display:flex; gap:4px; flex-shrink:0;" onclick="event.stopPropagation();">
+          <div class="icon-btn" onclick="copyProjectText('${p.id}', this, event)" title="복사">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="1"/><path d="M5 15V5a2 2 0 012-2h10"/></svg>
+          </div>
+          <div class="icon-btn" onclick="deleteProject('${p.id}')" title="삭제">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+          </div>
         </div>
       </div>
-      <div class="proj-desc">${escapeHtml(p.desc || '설명 없음')}</div>
+      <div class="proj-desc" contenteditable="true" onclick="event.stopPropagation();" onblur="updateProjectDesc('${p.id}', this); event.stopPropagation();">${escapeHtml(p.desc || '설명 없음')}</div>
       <div class="proj-meta">
         <span style="font-weight:700; color:${p.done ? '#1E2E26' : '#3A2422'}">
           상태: ${p.done ? '이번달 완료' : '미완료'}
@@ -1639,13 +1737,17 @@ const noteTeamNum = {'1팀':'1', '2팀':'2', '3팀':'3'};
 function addNote(team){
   const n = noteTeamNum[team]; const input = document.getElementById('note-input-'+n);
   if(!input.value.trim()) return;
-  state.notes.unshift({id:uid(), team, text:input.value.trim(), date: new Date().toLocaleDateString('ko-KR',{month:'short', day:'numeric'}), colorClass: 'color-p1'});
+  state.notes.unshift({id:uid(), team, text:input.value.trim(), date: new Date().toLocaleDateString('ko-KR',{month:'short', day:'numeric'}), colorClass: 'color-y'});
   input.value=''; saveState(); renderNotes();
 }
 function deleteNote(id){ state.notes = state.notes.filter(n=>n.id!==id); saveState(); renderNotes(); }
 function changeNoteColor(id, colorClass){
   const n = state.notes.find(note=>note.id===id);
   if(n){ n.colorClass = colorClass; saveState(); renderNotes(); }
+}
+function updateNoteText(id, el){
+  const n = state.notes.find(note=>note.id===id);
+  if(n){ n.text = el.innerText.trim() || n.text; saveState(); }
 }
 function copyNoteText(text, event){
   event.stopPropagation();
@@ -1661,9 +1763,10 @@ function renderNotes(){
     const board = document.getElementById('note-list-'+n);
     
     board.innerHTML = entries.map(note=>`
-      <div class="note-card ${note.colorClass || 'color-p1'}" draggable="true" data-id="${note.id}" onclick="copyNoteText('${note.text.replace(/'/g, "\\'")}', event)">
-        <div class="note-text">${escapeHtml(note.text)}</div>
+      <div class="note-card ${note.colorClass || 'color-y'}" draggable="true" data-id="${note.id}" onclick="copyNoteText('${note.text.replace(/'/g, "\\'")}', event)">
+        <div class="note-text" contenteditable="true" onclick="event.stopPropagation();" onblur="updateNoteText('${note.id}', this); event.stopPropagation();">${escapeHtml(note.text)}</div>
         <div class="color-picker-container" onclick="event.stopPropagation();" style="margin-bottom: 4px;">
+          <div class="color-dot color-y ${(!note.colorClass || note.colorClass==='color-y')?'active':''}" onclick="changeNoteColor('${note.id}', 'color-y')"></div>
           <div class="color-dot color-p1 ${note.colorClass==='color-p1'?'active':''}" onclick="changeNoteColor('${note.id}', 'color-p1')"></div>
           <div class="color-dot color-p2 ${note.colorClass==='color-p2'?'active':''}" onclick="changeNoteColor('${note.id}', 'color-p2')"></div>
           <div class="color-dot color-p3 ${note.colorClass==='color-p3'?'active':''}" onclick="changeNoteColor('${note.id}', 'color-p3')"></div>
@@ -1672,7 +1775,12 @@ function renderNotes(){
         </div>
         <div class="note-foot">
           <span class="note-date">${note.date}</span>
-          <div class="icon-btn" onclick="deleteNote('${note.id}'); event.stopPropagation();"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></div>
+          <div style="display:flex; gap:4px;">
+            <div class="icon-btn" onclick="copyNoteText('${note.text.replace(/'/g, "\\'")}', event)" title="복사">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="1"/><path d="M5 15V5a2 2 0 012-2h10"/></svg>
+            </div>
+            <div class="icon-btn" onclick="deleteNote('${note.id}'); event.stopPropagation();" title="삭제"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></div>
+          </div>
         </div>
       </div>
     `).join('');
@@ -1681,6 +1789,211 @@ function renderNotes(){
     
     setupDragAndDrop(board, state.notes, 'notes', team);
   });
+}
+
+/* ---------------- Excel Pad ---------------- */
+const EXCEL_DEFAULT_ROWS = 12;
+const EXCEL_DEFAULT_COLS = 8;
+function ensureExcelPad(){
+  if(!state.excelPad || !Array.isArray(state.excelPad.data) || !state.excelPad.data.length || !Array.isArray(state.excelPad.data[0])){
+    state.excelPad = { data: Array.from({length:EXCEL_DEFAULT_ROWS}, ()=> Array.from({length:EXCEL_DEFAULT_COLS}, ()=> '')) };
+  }
+}
+let excelSelecting = false;
+let excelAnchor = null; // {r,c}
+let excelFocus = null;  // {r,c}
+let excelSaveTimer = null;
+
+function excelColLabel(idx){
+  let n = idx + 1, s = '';
+  while(n > 0){ const rem = (n - 1) % 26; s = String.fromCharCode(65 + rem) + s; n = Math.floor((n - 1) / 26); }
+  return s;
+}
+function isNumericCell(v){
+  if(v == null) return false;
+  const t = String(v).trim();
+  if(t === '') return false;
+  return /^-?[\d,]+(\.\d+)?%?$/.test(t) && /\d/.test(t);
+}
+function ensureExcelSize(minRows, minCols){
+  ensureExcelPad();
+  const data = state.excelPad.data;
+  const targetCols = Math.max(minCols, data[0] ? data[0].length : EXCEL_DEFAULT_COLS);
+  while(data.length < minRows) data.push(new Array(targetCols).fill(''));
+  data.forEach(row=>{ while(row.length < targetCols) row.push(''); });
+}
+function scheduleExcelSave(){
+  clearTimeout(excelSaveTimer);
+  excelSaveTimer = setTimeout(()=>{ saveState(); }, 500);
+}
+function renderExcelPad(){
+  ensureExcelPad();
+  const table = document.getElementById('excel-table');
+  if(!table) return;
+  const data = state.excelPad.data;
+  const rows = data.length, cols = data[0] ? data[0].length : 0;
+  let html = '<tr><th></th>';
+  for(let c=0; c<cols; c++) html += `<th>${excelColLabel(c)}</th>`;
+  html += '</tr>';
+  for(let r=0; r<rows; r++){
+    html += `<tr><th>${r+1}</th>`;
+    for(let c=0; c<cols; c++){
+      const v = data[r][c] || '';
+      const cls = 'excel-cell ' + (isNumericCell(v) ? 'num' : 'txt');
+      html += `<td class="${cls}" contenteditable="true" data-r="${r}" data-c="${c}">${escapeHtml(v)}</td>`;
+    }
+    html += '</tr>';
+  }
+  table.innerHTML = html;
+  attachExcelCellHandlers(table);
+  if(excelAnchor && excelFocus) updateExcelSelection(table);
+}
+function attachExcelCellHandlers(table){
+  table.querySelectorAll('td.excel-cell').forEach(td=>{
+    td.addEventListener('input', ()=>{
+      const r = +td.dataset.r, c = +td.dataset.c;
+      const val = td.innerText;
+      state.excelPad.data[r][c] = val;
+      td.classList.toggle('num', isNumericCell(val));
+      td.classList.toggle('txt', !isNumericCell(val));
+      scheduleExcelSave();
+    });
+    td.addEventListener('mousedown', (e)=>{
+      e.preventDefault();
+      excelSelecting = true;
+      excelAnchor = {r:+td.dataset.r, c:+td.dataset.c};
+      excelFocus = {...excelAnchor};
+      td.focus();
+      updateExcelSelection(table);
+    });
+    td.addEventListener('mouseenter', ()=>{
+      if(excelSelecting){
+        excelFocus = {r:+td.dataset.r, c:+td.dataset.c};
+        updateExcelSelection(table);
+      }
+    });
+    td.addEventListener('keydown', (e)=>{
+      const r = +td.dataset.r, c = +td.dataset.c;
+      if(e.key === 'Enter'){ e.preventDefault(); excelMoveFocus(r+1, c); }
+      else if(e.key === 'Tab'){ e.preventDefault(); excelMoveFocus(r, c + (e.shiftKey ? -1 : 1)); }
+      else if(e.key === 'Escape'){ td.blur(); }
+    });
+  });
+}
+function excelMoveFocus(r, c){
+  if(r < 0 || c < 0) return;
+  ensureExcelSize(r+1, c+1);
+  renderExcelPad();
+  const table = document.getElementById('excel-table');
+  const target = table.querySelector(`td[data-r="${r}"][data-c="${c}"]`);
+  if(target){
+    excelAnchor = {r,c}; excelFocus = {r,c};
+    target.focus();
+    updateExcelSelection(table);
+  }
+}
+function updateExcelSelection(table){
+  if(!excelAnchor || !excelFocus) return;
+  const r1 = Math.min(excelAnchor.r, excelFocus.r), r2 = Math.max(excelAnchor.r, excelFocus.r);
+  const c1 = Math.min(excelAnchor.c, excelFocus.c), c2 = Math.max(excelAnchor.c, excelFocus.c);
+  table.querySelectorAll('td.excel-cell').forEach(td=>{
+    const r = +td.dataset.r, c = +td.dataset.c;
+    td.classList.toggle('selected', r>=r1 && r<=r2 && c>=c1 && c<=c2);
+  });
+}
+function getExcelSelectionRange(){
+  if(!excelAnchor || !excelFocus) return null;
+  return {
+    r1: Math.min(excelAnchor.r, excelFocus.r), r2: Math.max(excelAnchor.r, excelFocus.r),
+    c1: Math.min(excelAnchor.c, excelFocus.c), c2: Math.max(excelAnchor.c, excelFocus.c)
+  };
+}
+function excelHandleCopy(e){
+  const range = getExcelSelectionRange();
+  if(!range) return;
+  const isMulti = range.r1 !== range.r2 || range.c1 !== range.c2;
+  if(!isMulti) return; // 단일 셀은 브라우저 기본 텍스트 복사 사용
+  e.preventDefault();
+  const data = state.excelPad.data;
+  const lines = [];
+  for(let r=range.r1; r<=range.r2; r++){
+    const rowVals = [];
+    for(let c=range.c1; c<=range.c2; c++) rowVals.push(data[r][c] ?? '');
+    lines.push(rowVals.join('\t'));
+  }
+  e.clipboardData.setData('text/plain', lines.join('\n'));
+}
+function excelHandlePaste(e){
+  e.preventDefault();
+  const text = (e.clipboardData || window.clipboardData).getData('text/plain');
+  if(!text) return;
+  let rows = text.replace(/\r/g,'').split('\n');
+  while(rows.length && rows[rows.length-1] === '') rows.pop();
+  if(!rows.length) return;
+  const grid = rows.map(row=>row.split('\t'));
+  const start = excelFocus || {r:0, c:0};
+  const maxLen = Math.max(...grid.map(r=>r.length));
+  ensureExcelSize(start.r + grid.length, start.c + maxLen);
+  grid.forEach((rowArr, i)=>{
+    rowArr.forEach((val, j)=>{
+      state.excelPad.data[start.r + i][start.c + j] = val;
+    });
+  });
+  excelAnchor = {...start};
+  excelFocus = {r: start.r + grid.length - 1, c: start.c + maxLen - 1};
+  renderExcelPad();
+  scheduleExcelSave();
+}
+function initExcelPadTableListeners(){
+  const table = document.getElementById('excel-table');
+  if(!table || table.dataset.listenersBound) return;
+  table.dataset.listenersBound = '1';
+  table.addEventListener('copy', excelHandleCopy);
+  table.addEventListener('paste', excelHandlePaste);
+  table.addEventListener('keydown', (e)=>{
+    if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a'){
+      e.preventDefault();
+      ensureExcelPad();
+      const rows = state.excelPad.data.length, cols = state.excelPad.data[0].length;
+      excelAnchor = {r:0, c:0}; excelFocus = {r:rows-1, c:cols-1};
+      updateExcelSelection(table);
+    }
+  });
+  document.addEventListener('mouseup', ()=>{ excelSelecting = false; });
+}
+function excelAddRow(){
+  ensureExcelPad();
+  const cols = state.excelPad.data[0] ? state.excelPad.data[0].length : EXCEL_DEFAULT_COLS;
+  state.excelPad.data.push(new Array(cols).fill(''));
+  renderExcelPad(); scheduleExcelSave();
+}
+function excelAddCol(){
+  ensureExcelPad();
+  state.excelPad.data.forEach(row=>row.push(''));
+  renderExcelPad(); scheduleExcelSave();
+}
+function excelDeleteRow(){
+  ensureExcelPad();
+  if(state.excelPad.data.length <= 1) return;
+  const r = excelFocus ? Math.min(excelFocus.r, state.excelPad.data.length-1) : state.excelPad.data.length-1;
+  state.excelPad.data.splice(r, 1);
+  excelAnchor = excelFocus = null;
+  renderExcelPad(); scheduleExcelSave();
+}
+function excelDeleteCol(){
+  ensureExcelPad();
+  if(!state.excelPad.data[0] || state.excelPad.data[0].length <= 1) return;
+  const c = excelFocus ? Math.min(excelFocus.c, state.excelPad.data[0].length-1) : state.excelPad.data[0].length-1;
+  state.excelPad.data.forEach(row=> row.splice(c, 1));
+  excelAnchor = excelFocus = null;
+  renderExcelPad(); scheduleExcelSave();
+}
+function excelClearAll(){
+  if(!confirm('Excel Pad 내용을 모두 지울까요?')) return;
+  ensureExcelPad();
+  state.excelPad.data = state.excelPad.data.map(row=>row.map(()=> ''));
+  excelAnchor = excelFocus = null;
+  renderExcelPad(); scheduleExcelSave();
 }
 
 /* ---------------- Drag and Drop Logic ---------------- */
@@ -1828,10 +2141,10 @@ function escapeHtml(str){
 }
 
 function renderAll(){
-  renderHandovers(); renderTraining(); renderProjects(); renderJournals(); renderNotes(); renderNotices(); renderMemos();
+  renderHandovers(); renderTraining(); renderProjects(); renderJournals(); renderNotes(); renderNotices(); renderMemos(); renderExcelPad();
 }
 
-updateClock(); loadState();
+updateClock(); loadState(); initExcelPadTableListeners();
 </script>
 </body>
 </html>
