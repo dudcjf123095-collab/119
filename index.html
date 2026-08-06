@@ -739,6 +739,22 @@
     pointer-events: none;
     z-index: 999;
   }
+
+  /* ---------- Calendar ---------- */
+  .calendar-weekday-row{display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-bottom:6px;}
+  .calendar-weekday-row span{text-align:center; font-size:12px; color:var(--text-dim); font-weight:600; padding-bottom:4px;}
+  .calendar-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:6px;}
+  .calendar-day{min-height:84px; border:1px solid var(--border-soft); border-radius:8px; padding:6px; cursor:pointer; display:flex; flex-direction:column; gap:4px; transition:background .15s, border-color .15s;}
+  .calendar-day:hover{background:var(--surface-2);}
+  .calendar-day.other-month{opacity:.32;}
+  .calendar-day.today{border-color:var(--accent);}
+  .calendar-day.selected{border-color:var(--accent); background:var(--accent-soft);}
+  .calendar-day-num{font-size:12px; font-weight:600; color:var(--text-dim);}
+  .calendar-day.today .calendar-day-num{color:var(--accent);}
+  .calendar-event-chip{font-size:10.5px; padding:2px 6px; border-radius:5px; color:#12141A; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600;}
+  .calendar-event-more{font-size:10px; color:var(--text-dim);}
+  .calendar-color-swatch{width:22px; height:22px; border-radius:50%; cursor:pointer; border:2px solid transparent; flex-shrink:0;}
+  .calendar-color-swatch.active{border-color:var(--text);}
 </style>
 </head>
 <body>
@@ -754,6 +770,10 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3L4 7l4 4"/><path d="M4 7h13a3 3 0 013 3v1"/><path d="M16 21l4-4-4-4"/><path d="M20 17H7a3 3 0 01-3-3v-1"/></svg>
       인수인계
       <span class="nav-count" id="nav-handover-count">0</span>
+    </div>
+    <div class="nav-item" data-view="calendar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      일정 캘린더
     </div>
     <div class="nav-item" data-view="training">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 5 5 1-4 4 1 6-5-3-5 3 1-6-4-4 5-1z"/></svg>
@@ -806,7 +826,7 @@
         <span class="nav-count" id="nav-notes-3-count">0</span>
       </div>
       <div class="nav-subitem" data-view="excel-pad">
-        <span style="flex-shrink:0;">📊</span> Excel Pad
+        <span style="flex-shrink:0;">📄</span> 한글 패드
       </div>
     </div>
     <div class="nav-item" data-view="notice">
@@ -1030,6 +1050,46 @@
     </div>
   </div>
 
+  <!-- CALENDAR -->
+  <div class="view" id="view-calendar">
+    <div class="topbar">
+      <div>
+        <div class="page-title">일정 캘린더</div>
+        <div class="page-sub">날짜를 클릭해 일정을 등록하고 색상으로 구분하세요</div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:16px;">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <button class="btn ghost sm" onclick="calendarChangeMonth(-1)">← 이전</button>
+        <div id="calendar-month-label" style="font-family:'Sora',sans-serif; font-weight:700; font-size:16px;"></div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn ghost sm" onclick="calendarGoToday()">오늘</button>
+          <button class="btn ghost sm" onclick="calendarChangeMonth(1)">다음 →</button>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="padding:12px;">
+      <div class="calendar-weekday-row">
+        <span style="color:var(--red);">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span style="color:var(--blue);">토</span>
+      </div>
+      <div id="calendar-grid" class="calendar-grid"></div>
+    </div>
+
+    <div class="card" id="calendar-day-panel" style="margin-top:16px; display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 id="calendar-day-title" style="margin:0;"></h3>
+        <button class="btn ghost sm" onclick="closeCalendarDayPanel()">닫기</button>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+        <input type="text" class="text-input" id="calendar-event-input" placeholder="일정 내용" style="flex:1; min-width:180px;" onkeydown="if(event.key==='Enter'){event.preventDefault(); addCalendarEvent();}">
+        <button class="btn" onclick="addCalendarEvent()">추가</button>
+      </div>
+      <div id="calendar-color-picker" style="display:flex; gap:8px; margin-bottom:16px;"></div>
+      <div id="calendar-event-list"></div>
+      <div class="empty" id="calendar-event-empty" style="display:none;">등록된 일정이 없습니다</div>
+    </div>
+  </div>
+
   <!-- JOURNAL 1/2/3팀 -->
   <div class="view" id="view-journal-1">
     <div class="topbar"><div><div class="page-title">근무일지 <span class="team-tag t1">1팀</span></div></div></div>
@@ -1073,6 +1133,18 @@
     </div>
     <div class="sticker-board" id="note-list-1"></div>
     <div class="empty" id="note-empty-1" style="display:none;">저장된 노트가 없습니다</div>
+
+    <div class="card" style="margin-top:20px;">
+      <h3 style="margin:0 0 12px 0;">개인별 업무 체크리스트</h3>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+        <input type="text" class="text-input" id="checklist-person-input-1" placeholder="담당자 이름" style="max-width:140px; flex-shrink:0;">
+        <input type="text" class="text-input" id="checklist-task-input-1" placeholder="할 일 내용" style="flex:1; min-width:160px;" onkeydown="if(event.key==='Enter'){event.preventDefault(); addChecklistItem('1팀');}">
+        <input type="time" class="text-input" id="checklist-time-input-1" style="max-width:120px; flex-shrink:0;" title="알림 시간 (선택)">
+        <button class="btn" onclick="addChecklistItem('1팀')">추가</button>
+      </div>
+      <div id="checklist-groups-1"></div>
+      <div class="empty" id="checklist-empty-1" style="display:none;">등록된 체크리스트가 없습니다</div>
+    </div>
   </div>
 
   <div class="view" id="view-notes-2">
@@ -1083,6 +1155,18 @@
     </div>
     <div class="sticker-board" id="note-list-2"></div>
     <div class="empty" id="note-empty-2" style="display:none;">저장된 노트가 없습니다</div>
+
+    <div class="card" style="margin-top:20px;">
+      <h3 style="margin:0 0 12px 0;">개인별 업무 체크리스트</h3>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+        <input type="text" class="text-input" id="checklist-person-input-2" placeholder="담당자 이름" style="max-width:140px; flex-shrink:0;">
+        <input type="text" class="text-input" id="checklist-task-input-2" placeholder="할 일 내용" style="flex:1; min-width:160px;" onkeydown="if(event.key==='Enter'){event.preventDefault(); addChecklistItem('2팀');}">
+        <input type="time" class="text-input" id="checklist-time-input-2" style="max-width:120px; flex-shrink:0;" title="알림 시간 (선택)">
+        <button class="btn" onclick="addChecklistItem('2팀')">추가</button>
+      </div>
+      <div id="checklist-groups-2"></div>
+      <div class="empty" id="checklist-empty-2" style="display:none;">등록된 체크리스트가 없습니다</div>
+    </div>
   </div>
 
   <div class="view" id="view-notes-3">
@@ -1093,24 +1177,38 @@
     </div>
     <div class="sticker-board" id="note-list-3"></div>
     <div class="empty" id="note-empty-3" style="display:none;">저장된 노트가 없습니다</div>
+
+    <div class="card" style="margin-top:20px;">
+      <h3 style="margin:0 0 12px 0;">개인별 업무 체크리스트</h3>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+        <input type="text" class="text-input" id="checklist-person-input-3" placeholder="담당자 이름" style="max-width:140px; flex-shrink:0;">
+        <input type="text" class="text-input" id="checklist-task-input-3" placeholder="할 일 내용" style="flex:1; min-width:160px;" onkeydown="if(event.key==='Enter'){event.preventDefault(); addChecklistItem('3팀');}">
+        <input type="time" class="text-input" id="checklist-time-input-3" style="max-width:120px; flex-shrink:0;" title="알림 시간 (선택)">
+        <button class="btn" onclick="addChecklistItem('3팀')">추가</button>
+      </div>
+      <div id="checklist-groups-3"></div>
+      <div class="empty" id="checklist-empty-3" style="display:none;">등록된 체크리스트가 없습니다</div>
+    </div>
   </div>
 
   <!-- EXCEL PAD -->
   <div class="view" id="view-excel-pad">
     <div class="topbar">
       <div>
-        <div class="page-title">Excel Pad</div>
-        <div class="page-sub">실제 엑셀처럼 표를 붙여넣고 편집하세요 (드래그 선택, Ctrl+A/C/V 지원, 자동 저장)</div>
+        <div class="page-title">한글 패드</div>
+        <div class="page-sub">표를 붙여넣고 편집하세요 (드래그 선택, Ctrl+A/C/V 지원, 한글 붙여넣기 시 표로 유지, 자동 저장)</div>
       </div>
     </div>
     <div class="card" style="margin-bottom:16px;">
       <div class="excel-toolbar">
+        <button class="btn" onclick="copyExcelPadSelection()">선택 영역 복사 (표)</button>
+        <button class="btn ghost sm" onclick="copyExcelPadSelectionAsText()">텍스트로 복사</button>
         <button class="btn ghost sm" onclick="excelAddRow()">행 추가</button>
         <button class="btn ghost sm" onclick="excelAddCol()">열 추가</button>
         <button class="btn ghost sm" onclick="excelDeleteRow()">행 삭제</button>
         <button class="btn ghost sm" onclick="excelDeleteCol()">열 삭제</button>
         <button class="btn ghost sm" onclick="excelClearAll()">전체 지우기</button>
-        <span class="excel-hint">Ctrl+A 전체선택 · Ctrl+C 복사 · Ctrl+V 붙여넣기 (Excel과 상호 호환)</span>
+        <span class="excel-hint">"표"는 새 표로 붙여넣기, "텍스트"는 기존 표 안에 커서를 두고 붙여넣으면 셀에 맞춰 채워짐 (선택 없으면 전체)</span>
       </div>
     </div>
     <div class="card" style="padding:0;">
@@ -1144,7 +1242,22 @@
 
 <div id="toast-container"></div>
 
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
+/* ---------------- Firebase ---------------- */
+const firebaseConfig = {
+  apiKey: "AIzaSyCe8oiWS7-YlQxJLZQZmfEkGnuzp7bGT84",
+  authDomain: "flow-3dd7c.firebaseapp.com",
+  projectId: "flow-3dd7c",
+  storageBucket: "flow-3dd7c.firebasestorage.app",
+  messagingSenderId: "776891978952",
+  appId: "1:776891978952:web:60c8103adf9feac65241fd"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const FLOW_DOC_REF = db.collection('flow').doc('state');
+
 /* ---------------- State ---------------- */
 let state = {
   handovers: [],
@@ -1154,6 +1267,8 @@ let state = {
   notes: [],
   notices: [],
   memos: [],
+  checklists: [],
+  calendarEvents: [],
   excelPad: null
 };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
@@ -1180,13 +1295,23 @@ async function loadState(){
     if(localBackup) {
       state = Object.assign(state, JSON.parse(localBackup));
     }
-    const res = await window.storage.get('flow-state', false);
-    if(res && res.value){
-      state = Object.assign(state, JSON.parse(res.value));
-    }
   }catch(e){}
 
+  try{
+    const snap = await FLOW_DOC_REF.get();
+    if(snap.exists){
+      const remote = snap.data();
+      if(remote && remote.payload){
+        state = Object.assign(state, JSON.parse(remote.payload));
+      }
+    }
+  }catch(e){
+    console.error('서버(Firestore) 불러오기 실패, 로컬 백업 데이터로 표시합니다', e);
+  }
+
   if(!state.memos) state.memos = [];
+  if(!state.checklists) state.checklists = [];
+  if(!state.calendarEvents) state.calendarEvents = [];
   ensureExcelPad();
   
   // 3일 지난 임시 메모 청소 로직
@@ -1211,9 +1336,12 @@ function saveState(){
     localStorage.setItem('flow-state', serialized);
     localStorage.setItem('flow-last-saved-at', savedAt.toISOString());
     renderSaveStatus(savedAt);
-    if(window.storage && typeof window.storage.set === 'function'){
-      window.storage.set('flow-state', serialized, false);
-    }
+    FLOW_DOC_REF.set({
+      payload: serialized,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }).catch(err => {
+      console.error('서버(Firestore) 저장 실패, 이 기기에는 저장되었습니다', err);
+    });
     showSaveToast(savedAt);
   } catch(e){}
 }
@@ -1717,7 +1845,263 @@ function renderJournals(){
   });
 }
 
+/* ---------------- Checklist (팀별 개인 업무 체크리스트 + 알림) ---------------- */
+function addChecklistItem(team){
+  const n = noteTeamNum[team];
+  const personInput = document.getElementById('checklist-person-input-'+n);
+  const taskInput = document.getElementById('checklist-task-input-'+n);
+  const timeInput = document.getElementById('checklist-time-input-'+n);
+  const person = personInput.value.trim() || '미지정';
+  const task = taskInput.value.trim();
+  if(!task) return;
+  const time = timeInput.value || null; // 'HH:MM' or null
+  state.checklists.unshift({id: uid(), team, person, task, done:false, date: todayStr(), time, notified:false});
+  taskInput.value = '';
+  timeInput.value = '';
+  taskInput.focus();
+  saveState();
+  renderChecklist();
+  requestNotificationPermissionOnce();
+}
+function toggleChecklistItem(id){
+  const item = state.checklists.find(c=>c.id===id);
+  if(item){ item.done = !item.done; saveState(); renderChecklist(); }
+}
+function deleteChecklistItem(id){
+  state.checklists = state.checklists.filter(c=>c.id!==id);
+  saveState();
+  renderChecklist();
+}
+function renderChecklist(){
+  ['1팀','2팀','3팀'].forEach(team=>{
+    const n = noteTeamNum[team];
+    const container = document.getElementById('checklist-groups-'+n);
+    const emptyEl = document.getElementById('checklist-empty-'+n);
+    if(!container) return;
+    const teamItems = state.checklists.filter(c=>c.team===team);
+    if(!teamItems.length){
+      container.innerHTML = '';
+      if(emptyEl) emptyEl.style.display = 'block';
+      return;
+    }
+    if(emptyEl) emptyEl.style.display = 'none';
+    const groups = {};
+    teamItems.forEach(item=>{
+      if(!groups[item.person]) groups[item.person] = [];
+      groups[item.person].push(item);
+    });
+    let html = '';
+    Object.keys(groups).sort((a,b)=>a.localeCompare(b,'ko')).forEach(person=>{
+      const items = groups[person].slice().sort((a,b)=> (a.done === b.done) ? 0 : (a.done ? 1 : -1));
+      const doneCount = items.filter(i=>i.done).length;
+      html += `<div class="card" style="margin-bottom:12px; background:var(--surface-2);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <strong>${escapeHtml(person)}</strong>
+          <span style="font-size:12px; color:var(--text-dim);">${doneCount}/${items.length} 완료</span>
+        </div>`;
+      items.forEach(item=>{
+        const timeTag = item.time ? `<span style="font-size:11px; padding:2px 6px; border-radius:6px; background:var(--accent-soft); color:var(--accent); flex-shrink:0;">⏰ ${item.time}</span>` : '';
+        html += `<div style="display:flex; align-items:center; gap:10px; padding:8px 0; border-top:1px solid var(--border);">
+          <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleChecklistItem('${item.id}')" style="width:16px; height:16px; flex-shrink:0;">
+          <span style="flex:1; ${item.done ? 'text-decoration:line-through; color:var(--text-dim);' : ''}">${escapeHtml(item.task)}</span>
+          ${timeTag}
+          <button class="btn ghost sm" onclick="deleteChecklistItem('${item.id}')">삭제</button>
+        </div>`;
+      });
+      html += `</div>`;
+    });
+    container.innerHTML = html;
+  });
+}
+
+/* ---- 알림(리마인더) ---- */
+let notificationPermissionAsked = false;
+function requestNotificationPermissionOnce(){
+  if(notificationPermissionAsked) return;
+  notificationPermissionAsked = true;
+  if('Notification' in window && Notification.permission === 'default'){
+    Notification.requestPermission();
+  }
+}
+function fireChecklistAlarm(item){
+  const title = `⏰ [${item.team}] ${item.person} 업무 알림`;
+  const body = item.task;
+  if('Notification' in window && Notification.permission === 'granted'){
+    try{ new Notification(title, { body }); }catch(err){}
+  }
+  const toast = document.createElement('div');
+  toast.className = 'toast-message';
+  toast.innerHTML = `<span class="toast-time">[${item.time}]</span> ${escapeHtml(item.person)} - ${escapeHtml(item.task)} 알림 시간입니다`;
+  const container = document.getElementById('toast-container');
+  if(container){ container.appendChild(toast); setTimeout(()=>{ toast.remove(); }, 6000); }
+}
+function checkChecklistAlarms(){
+  if(!state.checklists || !state.checklists.length) return;
+  const now = new Date();
+  const nowStr = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+  const nowDate = todayStr();
+  let changed = false;
+  state.checklists.forEach(item=>{
+    if(item.time && !item.done && !item.notified && item.time <= nowStr && item.date === nowDate){
+      fireChecklistAlarm(item);
+      item.notified = true;
+      changed = true;
+    }
+  });
+  if(changed) saveState();
+}
+setInterval(checkChecklistAlarms, 20000);
+
+/* ---------------- Calendar (일정 캘린더) ---------------- */
+const CALENDAR_COLORS = [
+  {key:'red', hex:'#D9766C'},
+  {key:'orange', hex:'#E0A458'},
+  {key:'yellow', hex:'#E5C15C'},
+  {key:'green', hex:'#7FC49A'},
+  {key:'blue', hex:'#6FA8DC'},
+  {key:'purple', hex:'#A88FD6'},
+  {key:'pink', hex:'#DB8FB0'},
+  {key:'gray', hex:'#8B90A0'}
+];
+let calendarViewDate = new Date();
+let selectedCalendarDate = null;
+let selectedCalendarColor = CALENDAR_COLORS[0].hex;
+
+function calendarDateStr(y, m, d){
+  return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+}
+function calendarChangeMonth(delta){
+  calendarViewDate = new Date(calendarViewDate.getFullYear(), calendarViewDate.getMonth() + delta, 1);
+  closeCalendarDayPanel();
+  renderCalendar();
+}
+function calendarGoToday(){
+  calendarViewDate = new Date();
+  renderCalendar();
+}
+function renderCalendar(){
+  const grid = document.getElementById('calendar-grid');
+  const label = document.getElementById('calendar-month-label');
+  if(!grid || !label) return;
+  const y = calendarViewDate.getFullYear(), m = calendarViewDate.getMonth();
+  label.textContent = `${y}년 ${m+1}월`;
+
+  const firstDay = new Date(y, m, 1);
+  const startOffset = firstDay.getDay(); // 0=일요일
+  const daysInMonth = new Date(y, m+1, 0).getDate();
+  const daysInPrevMonth = new Date(y, m, 0).getDate();
+  const todayStrVal = todayStr();
+
+  const cells = [];
+  for(let i=0; i<startOffset; i++){
+    const d = daysInPrevMonth - startOffset + 1 + i;
+    const py = m === 0 ? y-1 : y, pm = m === 0 ? 11 : m-1;
+    cells.push({ d, dateStr: calendarDateStr(py, pm, d), otherMonth: true });
+  }
+  for(let d=1; d<=daysInMonth; d++){
+    cells.push({ d, dateStr: calendarDateStr(y, m, d), otherMonth: false });
+  }
+  const remain = (7 - (cells.length % 7)) % 7;
+  for(let i=1; i<=remain; i++){
+    const ny = m === 11 ? y+1 : y, nm = m === 11 ? 0 : m+1;
+    cells.push({ d:i, dateStr: calendarDateStr(ny, nm, i), otherMonth:true });
+  }
+
+  let html = '';
+  cells.forEach(cell=>{
+    const events = state.calendarEvents.filter(ev=>ev.date === cell.dateStr);
+    const isToday = cell.dateStr === todayStrVal;
+    const isSelected = cell.dateStr === selectedCalendarDate;
+    let cls = 'calendar-day';
+    if(cell.otherMonth) cls += ' other-month';
+    if(isToday) cls += ' today';
+    if(isSelected) cls += ' selected';
+    let chipsHtml = '';
+    events.slice(0,3).forEach(ev=>{
+      chipsHtml += `<div class="calendar-event-chip" style="background:${ev.color};" title="${escapeHtml(ev.text)}">${escapeHtml(ev.text)}</div>`;
+    });
+    if(events.length > 3){
+      chipsHtml += `<div class="calendar-event-more">+${events.length - 3}건 더</div>`;
+    }
+    html += `<div class="${cls}" onclick="openCalendarDayPanel('${cell.dateStr}')">
+      <div class="calendar-day-num">${cell.d}</div>
+      ${chipsHtml}
+    </div>`;
+  });
+  grid.innerHTML = html;
+}
+function openCalendarDayPanel(dateStr){
+  selectedCalendarDate = dateStr;
+  const panel = document.getElementById('calendar-day-panel');
+  const title = document.getElementById('calendar-day-title');
+  if(panel) panel.style.display = 'block';
+  const [y,m,d] = dateStr.split('-').map(Number);
+  const weekday = ['일','월','화','수','목','금','토'][new Date(y, m-1, d).getDay()];
+  if(title) title.textContent = `${y}년 ${m}월 ${d}일 (${weekday}) 일정`;
+  renderCalendarColorPicker();
+  renderCalendarDayEventList();
+  renderCalendar();
+  if(panel) panel.scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+function closeCalendarDayPanel(){
+  selectedCalendarDate = null;
+  const panel = document.getElementById('calendar-day-panel');
+  if(panel) panel.style.display = 'none';
+  renderCalendar();
+}
+function renderCalendarColorPicker(){
+  const picker = document.getElementById('calendar-color-picker');
+  if(!picker) return;
+  picker.innerHTML = CALENDAR_COLORS.map(c =>
+    `<div class="calendar-color-swatch${c.hex === selectedCalendarColor ? ' active' : ''}" style="background:${c.hex};" onclick="selectCalendarColor('${c.hex}')"></div>`
+  ).join('');
+}
+function selectCalendarColor(hex){
+  selectedCalendarColor = hex;
+  renderCalendarColorPicker();
+}
+function addCalendarEvent(){
+  if(!selectedCalendarDate) return;
+  const input = document.getElementById('calendar-event-input');
+  const text = input.value.trim();
+  if(!text) return;
+  state.calendarEvents.push({ id: uid(), date: selectedCalendarDate, text, color: selectedCalendarColor });
+  input.value = '';
+  saveState();
+  renderCalendar();
+  renderCalendarDayEventList();
+}
+function deleteCalendarEvent(id){
+  state.calendarEvents = state.calendarEvents.filter(ev => ev.id !== id);
+  saveState();
+  renderCalendar();
+  renderCalendarDayEventList();
+}
+function renderCalendarDayEventList(){
+  const list = document.getElementById('calendar-event-list');
+  const emptyEl = document.getElementById('calendar-event-empty');
+  if(!list || !selectedCalendarDate) return;
+  const events = state.calendarEvents.filter(ev => ev.date === selectedCalendarDate);
+  if(!events.length){
+    list.innerHTML = '';
+    if(emptyEl) emptyEl.style.display = 'block';
+    return;
+  }
+  if(emptyEl) emptyEl.style.display = 'none';
+  list.innerHTML = events.map(ev => `
+    <div style="display:flex; align-items:center; gap:10px; padding:8px 0; border-top:1px solid var(--border);">
+      <span style="width:12px; height:12px; border-radius:50%; background:${ev.color}; flex-shrink:0;"></span>
+      <span style="flex:1;">${escapeHtml(ev.text)}</span>
+      <button class="btn ghost sm" onclick="deleteCalendarEvent('${ev.id}')">삭제</button>
+    </div>
+  `).join('');
+}
+
 /* ---------------- Dispatch (출동) ---------------- */
+function stripLocalAddressPrefix(v){
+  if(!v) return v;
+  return v.replace(/^\s*(경상남도|경남)\s*양산시\s*/, '');
+}
 function handlePlaceEnter(event, targetContentId) {
   if (event.key === 'Enter') {
     event.preventDefault();
@@ -1908,20 +2292,107 @@ function getExcelSelectionRange(){
     c1: Math.min(excelAnchor.c, excelFocus.c), c2: Math.max(excelAnchor.c, excelFocus.c)
   };
 }
+function buildExcelClipboardPayload(range){
+  const data = state.excelPad.data;
+  const lines = [];
+  let htmlRows = '';
+  for(let r=range.r1; r<=range.r2; r++){
+    const rowVals = [];
+    let htmlCells = '';
+    for(let c=range.c1; c<=range.c2; c++){
+      const v = data[r][c] ?? '';
+      rowVals.push(v);
+      htmlCells += `<td style="border:1px solid #999; padding:4px 8px;">${escapeHtml(v).replace(/\n/g,'<br>')}</td>`;
+    }
+    lines.push(rowVals.join('\t'));
+    htmlRows += `<tr>${htmlCells}</tr>`;
+  }
+  const text = lines.join('\n');
+  const html = `<table border="1" cellspacing="0" cellpadding="4" style="border-collapse:collapse;"><tbody>${htmlRows}</tbody></table>`;
+  return { text, html };
+}
 function excelHandleCopy(e){
   const range = getExcelSelectionRange();
   if(!range) return;
   const isMulti = range.r1 !== range.r2 || range.c1 !== range.c2;
   if(!isMulti) return; // 단일 셀은 브라우저 기본 텍스트 복사 사용
   e.preventDefault();
+  e.stopPropagation();
+  const { text, html } = buildExcelClipboardPayload(range);
+  e.clipboardData.setData('text/plain', text);
+  e.clipboardData.setData('text/html', html);
+}
+async function copyExcelPadSelectionAsText(){
+  ensureExcelPad();
   const data = state.excelPad.data;
-  const lines = [];
-  for(let r=range.r1; r<=range.r2; r++){
-    const rowVals = [];
-    for(let c=range.c1; c<=range.c2; c++) rowVals.push(data[r][c] ?? '');
-    lines.push(rowVals.join('\t'));
+  const range = getExcelSelectionRange() || { r1:0, c1:0, r2:data.length-1, c2:(data[0]?data[0].length:1)-1 };
+  const { text } = buildExcelClipboardPayload(range);
+  let ok = false;
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    }
+  }catch(err){ ok = false; }
+  if(!ok){
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try{ ok = document.execCommand('copy'); }catch(err){ ok = false; }
+    document.body.removeChild(ta);
   }
-  e.clipboardData.setData('text/plain', lines.join('\n'));
+  const toast = document.createElement('div');
+  toast.className = 'toast-message';
+  toast.innerHTML = ok
+    ? `<span class="toast-time">[${formatSavedTime(new Date())}]</span> 텍스트로 복사되었습니다 (기존 표 안에 붙여넣으면 셀에 맞춰 채워짐)`
+    : `<span class="toast-time">[${formatSavedTime(new Date())}]</span> 복사에 실패했습니다`;
+  document.getElementById('toast-container').appendChild(toast);
+  setTimeout(() => { toast.remove(); }, 3000);
+}
+async function copyExcelPadSelection(){
+  ensureExcelPad();
+  const data = state.excelPad.data;
+  const range = getExcelSelectionRange() || { r1:0, c1:0, r2:data.length-1, c2:(data[0]?data[0].length:1)-1 };
+  const { text, html } = buildExcelClipboardPayload(range);
+  let ok = false;
+  try{
+    if(navigator.clipboard && window.ClipboardItem){
+      await navigator.clipboard.write([
+        new ClipboardItem({
+          'text/plain': new Blob([text], {type:'text/plain'}),
+          'text/html': new Blob([html], {type:'text/html'})
+        })
+      ]);
+      ok = true;
+    }
+  }catch(err){ ok = false; }
+  if(!ok){
+    // 구형 브라우저 대비 fallback: 숨겨진 요소에 표를 그려 선택 후 execCommand로 복사
+    const holder = document.createElement('div');
+    holder.setAttribute('contenteditable', 'true');
+    holder.style.position = 'fixed';
+    holder.style.left = '-9999px';
+    holder.innerHTML = html;
+    document.body.appendChild(holder);
+    const domRange = document.createRange();
+    domRange.selectNodeContents(holder);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(domRange);
+    try{ ok = document.execCommand('copy'); }catch(err){ ok = false; }
+    sel.removeAllRanges();
+    document.body.removeChild(holder);
+  }
+  const toast = document.createElement('div');
+  toast.className = 'toast-message';
+  toast.innerHTML = ok
+    ? `<span class="toast-time">[${formatSavedTime(new Date())}]</span> 선택 영역이 복사되었습니다 (한글/Excel에 표로 붙여넣기 가능)`
+    : `<span class="toast-time">[${formatSavedTime(new Date())}]</span> 복사에 실패했습니다. 브라우저 클립보드 권한을 확인해주세요`;
+  document.getElementById('toast-container').appendChild(toast);
+  setTimeout(() => { toast.remove(); }, 3000);
 }
 function excelHandlePaste(e){
   e.preventDefault();
@@ -1989,7 +2460,7 @@ function excelDeleteCol(){
   renderExcelPad(); scheduleExcelSave();
 }
 function excelClearAll(){
-  if(!confirm('Excel Pad 내용을 모두 지울까요?')) return;
+  if(!confirm('한글 패드 내용을 모두 지울까요?')) return;
   ensureExcelPad();
   state.excelPad.data = state.excelPad.data.map(row=>row.map(()=> ''));
   excelAnchor = excelFocus = null;
@@ -2071,7 +2542,7 @@ function getDragAfterElement(container, x, y) {
 }
 
 function copyDispatch(type, title, btn){
-  const place = document.getElementById('dispatch-'+type+'-place').value.trim();
+  const place = stripLocalAddressPrefix(document.getElementById('dispatch-'+type+'-place').value.trim());
   const content = document.getElementById('dispatch-'+type+'-content').value.trim();
   const text = `${title}\n\n1. 장소: ${place}\n2. 내용: ${content}`;
   copyToClipboard(text, btn);
@@ -2141,7 +2612,7 @@ function escapeHtml(str){
 }
 
 function renderAll(){
-  renderHandovers(); renderTraining(); renderProjects(); renderJournals(); renderNotes(); renderNotices(); renderMemos(); renderExcelPad();
+  renderHandovers(); renderTraining(); renderProjects(); renderJournals(); renderNotes(); renderNotices(); renderMemos(); renderExcelPad(); renderChecklist(); renderCalendar();
 }
 
 updateClock(); loadState(); initExcelPadTableListeners();
