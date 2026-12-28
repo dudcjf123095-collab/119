@@ -789,6 +789,22 @@
   .dp-hint{font-size:12px; color:var(--text-dim); line-height:1.6; margin-top:10px;}
   .dp-hint b{color:var(--text);}
   .dp-out{display:flex; flex-direction:column;}
+  .rw-group{display:flex; gap:10px; align-items:flex-start; padding:7px 0; border-top:1px solid var(--border-soft);}
+  .rw-group:first-child{border-top:none; padding-top:0;}
+  .rw-group > span{flex:0 0 34px; font-size:12px; color:var(--text-dim); padding-top:6px;}
+  .rw-group .chip-row{margin-top:0 !important;}
+  .dp-times{display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:8px;}
+  .dp-times input{color-scheme:dark; min-width:0;}
+  .verdicts{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;}
+  .verdict{border-radius:var(--radius-sm); padding:12px; background:var(--surface-2); font-size:12.5px; line-height:1.5; color:var(--text-dim);}
+  .verdict b{display:block; font-size:15px; color:var(--text); margin:2px 0;}
+  .verdict.yes{background:var(--green-soft);} .verdict.yes b{color:var(--green);}
+  .verdict.no{background:var(--red-soft);} .verdict.no b{color:var(--red);}
+  .verdict.check{background:var(--accent-soft);} .verdict.check b{color:var(--accent);}
+  .rw-table{width:100%; border-collapse:collapse; font-size:13px; margin-top:12px;}
+  .rw-table th,.rw-table td{text-align:left; padding:7px 8px; border-top:1px solid var(--border-soft);}
+  .rw-table th{color:var(--text-dim); font-weight:600;}
+  .rw-details summary{cursor:pointer; font-weight:600; font-size:14px;}
   .dp-out .btn{margin-top:12px; align-self:flex-end;}
   .btn.done{background:var(--green); color:#0C0E13;}
   .helper-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:start;}
@@ -1055,6 +1071,7 @@
       </div>
     </div>
     <div id="dispatch-units"></div>
+    <details class="card rw-details"><summary>출동결과어 19개 전체 표</summary><div id="rw-table"></div></details>
   </div>
 
   <!-- HELPER -->
@@ -1067,7 +1084,7 @@
     </div>
     <div class="card" style="margin-bottom:16px;">
       <div class="section-head"><h3>문구 검사</h3><span class="count">검증기에서 자주 걸리는 것</span></div>
-      <textarea id="lint-input" rows="4" placeholder="작성한 근무일지 내용을 붙여넣으면 바로 검사합니다" oninput="renderLint()"></textarea>
+      <textarea id="lint-input" rows="4" placeholder="근무일지 내용을 한 건씩 붙여넣으면 바로 검사합니다 (출동은 결과어까지)" oninput="renderLint()"></textarea>
       <div id="lint-result"></div>
     </div>
     <div class="helper-grid" id="helper-cards"></div>
@@ -2294,9 +2311,9 @@ const DISPATCH_TYPES = [
 ];
 const DISPATCH_UNITS = {
   pump: { name:'물금펌프', no:'양산 18호', cls:'pump', type:'화재', verb:'출동', quick:[
-    {l:'속보설비', t:'현장 확인 및 안전조치, 관계자 교육 실시'},
+    {l:'속보설비', t:'현장 확인 및 안전조치, 관계자 교육 실시', r:['비화재보(오작동)']},
     {l:'동물', t:'시청 연락 및 안전조치'},
-    {l:'교통사고 구조', t:'요구조자 구조 및 현장 안전조치'},
+    {l:'교통사고 구조', t:'요구조자 구조 및 현장 안전조치', r:['인명구조']},
     {l:'CPR·구급 보조', t:'CPR 실시, 구급대 보조 및 인계', verb:'도착'}
   ]},
   ems: { name:'물금구급', no:'양산 50호', cls:'ems', type:'구급', verb:'도착', quick:[
@@ -2304,7 +2321,88 @@ const DISPATCH_UNITS = {
     {l:'CPR', t:'CPR 및 응급처치 실시'}
   ]}
 };
-const dispatchState = { pump:{type:'화재'}, ems:{type:'구급'} };
+const dispatchState = { pump:{type:'화재', words:[]}, ems:{type:'구급', words:[]} };
+
+/* 출동결과어 19개 (경상남도소방본부 소방감사과, 2026. 12.)
+   pay=출동가산금, meal=야간출동간식비 : Y 가능 / N 불가 / L 생활안전이면 불가 / F 화재 출동만 가능 / C 확인 / R 대표기록으로 */
+const RESULT_WORDS = [
+  {g:'화재', w:'진화', pay:'Y', meal:'Y'}, {g:'화재', w:'안전조치', pay:'L', meal:'L'},
+  {g:'화재', w:'비화재보(오작동)', pay:'F', meal:'N', false:1}, {g:'화재', w:'소각·음식물', pay:'F', meal:'F'}, {g:'화재', w:'오인신고', pay:'F', meal:'N', false:1},
+  {g:'구조', w:'인명구조', pay:'Y', meal:'Y'}, {g:'구조', w:'동물포획(사람위협)', pay:'Y', meal:'L'}, {g:'구조', w:'동물포획(위협없음)', pay:'N', meal:'N'},
+  {g:'구조', w:'시건개방(요구조자있음)', pay:'Y', meal:'Y'}, {g:'구조', w:'시건개방(요구조자없음)', pay:'C', meal:'C'}, {g:'구조', w:'인명수색', pay:'Y', meal:'Y'},
+  {g:'구급', w:'이송', pay:'Y', meal:'Y'}, {g:'구급', w:'미이송', pay:'Y', meal:'Y'},
+  {g:'공통', w:'현장도착'}, {g:'공통', w:'출동중귀소', pay:'N', meal:'N', solo:1}, {g:'공통', w:'훈련', pay:'N', meal:'N', solo:1}, {g:'공통', w:'동일출동', pay:'R', meal:'R', solo:1},
+  {g:'기타', w:'타기관인계', pay:'L', meal:'L'}, {g:'기타', w:'위해동물(말벌·멧돼지 등)', pay:'Y', meal:'L'}
+];
+const MEAL_NEW_RULE = '2027-01-01';  // 이날 출동부터 30분 요건 없음
+const NOT_RESULT_WORDS = ['구조사항없음','조치사항없음','자체처리','선착대처리','타분대처리','귀소명령','특이사항없음'];
+function wordVerdict(code, type){
+  if(code === 'L') return type === '생활안전' ? 'N' : 'Y';
+  if(code === 'F') return type === '화재' ? 'Y' : 'N';
+  return code;
+}
+function nightOverlap(start, end){   // 21:00~다음 날 06:00과 겹치는 분
+  const m = t => +t.slice(0,2)*60 + +t.slice(3,5);
+  const s = m(start); let e = m(end); if(e < s) e += 1440;
+  return { total:e-s, night:[[0,360],[1260,1800],[2700,3240]].reduce((n,[a,b]) => n + Math.max(0, Math.min(e,b)-Math.max(s,a)), 0) };
+}
+function judgeDispatch(type, words, date, start, end){
+  const items = words.filter(w => w !== '현장도착').map(w => RESULT_WORDS.find(r => r.w === w));
+  const V = (v, why) => ({v, why});
+  if(type === '기타') return { pay:V('no','「기타」로 등록하면 신청할 수 없음'), meal:V('no','「기타」로 등록하면 신청할 수 없음') };
+  if(!items.length) return { pay:V('wait','결과어를 고르세요'), meal:V('wait','결과어를 고르세요') };
+  const combine = key => {
+    const vs = items.map(i => wordVerdict(i[key], type));
+    if(vs.includes('R')) return V('check','대표기록과 똑같이 맞추기');
+    if(vs.includes('Y') && vs.includes('N')) return V('check','가능·불가 결과어가 섞여 있음');
+    if(vs.includes('Y')) return V('yes', items.map(i=>i.w).join(', '));
+    if(vs.includes('C')) return V('check','근무내용에 위험 정황이 있으면 가능');
+    const only = items.some(i => i[key] === 'F') ? '화재 출동일 때만 가능' : items.some(i => i[key] === 'L') ? '생활안전 출동은 대상 아님' : items.map(i=>i.w).join(', ') + '은(는) 대상 아님';
+    return V('no', only);
+  };
+  const pay = combine('pay');
+  let meal;
+  const n = start && end ? nightOverlap(start, end) : null, isNew = date >= MEAL_NEW_RULE;
+  if(n && n.night <= 0) meal = V('no','21:00~06:00에 포함되지 않음');
+  else if(n && !isNew && n.total < 30) meal = V('no','30분 미만 (2026년 출동까지는 30분 이상)');
+  else {
+    const falseOnly = items.some(i => i.false) && items.every(i => i.false || i.w === '안전조치');
+    meal = falseOnly ? V('no','오인출동은 간식비 제외') : combine('meal');
+    if(meal.v === 'yes' && type === '생활안전') meal = V('check','생활안전 출동은 복무담당자에게 확인');
+    if(meal.v === 'yes') meal = n ? V('yes','야간 출동. 1인당 하루 1회만 신청') : V('wait','출동·귀소 시각을 넣으세요');
+  }
+  return { pay, meal };
+}
+function resultLine(u){
+  const S = dispatchState[u];
+  if(!S.words.length) return '';
+  const ordered = ['현장도착', ...RESULT_WORDS.map(r=>r.w).filter(w=>w!=='현장도착')].filter(w => S.words.includes(w));
+  return '결과 : ' + ordered.map(w => w === '동일출동' ? `동일출동(${dpVal(u,'rep') || '대표기록 번호'})` : w).join(', ');
+}
+function setWords(u, list){
+  const solo = list.find(w => (RESULT_WORDS.find(r=>r.w===w)||{}).solo);
+  dispatchState[u].words = solo ? [solo] : list.length ? [...new Set(['현장도착', ...list])] : [];
+}
+function toggleWord(u, i){
+  const w = RESULT_WORDS[i].w, S = dispatchState[u];
+  S.autoMove = false;
+  if(S.words.includes(w)){
+    const rest = S.words.filter(x => x !== w);
+    S.words = rest.length === 1 && rest[0] === '현장도착' && w !== '현장도착' ? [] : rest;
+  } else if(RESULT_WORDS[i].solo) S.words = [w];
+  else {
+    const swap = {'이송':'미이송','미이송':'이송','동물포획(사람위협)':'동물포획(위협없음)','동물포획(위협없음)':'동물포획(사람위협)','시건개방(요구조자있음)':'시건개방(요구조자없음)','시건개방(요구조자없음)':'시건개방(요구조자있음)'}[w];
+    S.words = [...new Set(['현장도착', ...S.words.filter(x => x !== swap && !RESULT_WORDS.find(r=>r.w===x).solo), w])];
+  }
+  if(S.words[0] !== '출동중귀소') S.cancel = false;
+  updateDispatch(u);
+}
+function onHospital(){
+  const S = dispatchState.ems, h = dpVal('ems','hospital');
+  if(h && !S.words.some(w => w === '이송')){ setWords('ems', [...S.words.filter(w => w !== '미이송' && !RESULT_WORDS.find(r=>r.w===w).solo), '이송']); S.autoMove = true; S.cancel = false; }
+  else if(!h && S.autoMove){ setWords('ems', S.words.filter(w => w !== '이송' && w !== '현장도착')); S.autoMove = false; }
+  updateDispatch('ems');
+}
 const DISPATCH_NOTES = { all:'* 모든 근무자 출동으로 인해 귀소 후 작성함', trip:'* 모든 근무자 출동 및 출장으로 인해 귀소 후 작성함' };
 
 function stripPhones(v){
@@ -2327,7 +2425,7 @@ function buildDispatch(u){
   if(S.cancel) result = `${S.type === '구급' ? '구급' : '출동'}취소로 귀소함.`;
   else result = `현장 ${(act && S.verb) || U.verb}하여${act ? ` ${act} ` : ' '.repeat(12)}후 ${hosp ? withRo(hosp) + ' 이송함.' : '귀소함.'}`;
   const note = dpVal(u,'note');
-  return `${U.name}(${U.no}) ${S.type}출동\n\n1. 장소: ${fullAddress(dpVal(u,'place'))}\n2. 내용: ${stripPhones(dpVal(u,'content'))}\n3. 조치사항: ${result}${note ? '\n' + DISPATCH_NOTES[note] : ''}`;
+  return `${U.name}(${U.no}) ${S.type}출동\n\n1. 장소: ${fullAddress(dpVal(u,'place'))}\n2. 내용: ${stripPhones(dpVal(u,'content'))}\n3. 조치사항: ${result}${note ? '\n' + DISPATCH_NOTES[note] : ''}${S.words.length ? '\n' + resultLine(u) : ''}`;
 }
 function updateDispatch(u){
   const S = dispatchState[u], raw = dpVal(u,'content');
@@ -2335,29 +2433,39 @@ function updateDispatch(u){
   document.getElementById(`dp-${u}-preview`).textContent = buildDispatch(u);
   document.querySelectorAll(`#dp-${u} [data-type]`).forEach(b => b.classList.toggle('on', b.dataset.type === S.type));
   document.getElementById(`dp-${u}-cancel`).classList.toggle('on', !!S.cancel);
-  const animal = S.type !== '구급' && /(동물|고양이|강아지|유기견|들개|떠돌이\s?개|고라니|멧돼지|뱀|너구리|벌집)/.test(raw);
-  const tips = [`e-사람: 신규 → 현장근무 → 상세구분 <b>${DISPATCH_TYPES.find(t=>t.k===S.type).code}</b>`,
-    `출동가산금 <b>예</b> / 간식비 <b>아니요</b>`];
-  if(animal) tips.push('동물구조라면 출동가산금 <b>아니요</b>');
+  document.querySelectorAll(`#dp-${u} [data-word]`).forEach(b => { const on = S.words.includes(RESULT_WORDS[b.dataset.word].w); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  document.getElementById(`dp-${u}-repbox`).style.display = S.words.includes('동일출동') ? '' : 'none';
+  const j = judgeDispatch(S.type, S.words, dpVal(u,'date'), dpVal(u,'start'), dpVal(u,'end'));
+  const label = {yes:'예', no:'아니요', check:'확인 필요', wait:'—'};
+  document.getElementById(`dp-${u}-verdict`).innerHTML = [['출동가산금', j.pay], ['야간출동간식비', j.meal]].map(([t, r]) => `<div class="verdict ${r.v}">${t}<b>${label[r.v]}</b>${escapeHtml(r.why)}</div>`).join('');
+  const tips = [`e-사람: 신규 → 현장근무 → 상세구분 <b>${DISPATCH_TYPES.find(t=>t.k===S.type).code}</b>`];
+  if(!S.words.length) tips.push('<b>결과어가 없으면 점검에서 결과어 오류로 걸립니다</b>');
+  else if(S.words.length === 1 && S.words[0] === '현장도착') tips.push('<b>「현장도착」은 다른 결과어와 함께 써야 합니다</b>');
+  if(S.words.includes('동일출동') && !dpVal(u,'rep')) tips.push('<b>대표기록 번호를 넣으세요</b>');
+  if(S.words.includes('이송') && u === 'ems' && !dpVal(u,'hospital')) tips.push('이송 병원이 비어 있습니다');
+  if(!S.words.some(w=>/동물/.test(w)) && S.type !== '구급' && /(동물|고양이|강아지|유기견|들개|떠돌이\s?개|고라니|멧돼지|뱀|너구리|벌집|말벌)/.test(raw)) tips.push('동물 출동이면 동물포획(사람위협/위협없음)이나 위해동물 중에서 고르세요');
   if(stripPhones(raw) !== raw && /0\d{1,2}[-. ]?\d{3,4}[-. ]?\d{4}/.test(raw)) tips.push('전화번호는 자동으로 뺐습니다');
   if(!S.cancel && !dpVal(u,'action')) tips.push('조치사항은 나중에 채우도록 12칸 비워 둡니다');
   document.getElementById(`dp-${u}-hint`).innerHTML = tips.join('<br>');
 }
 function setDispatchType(u, t){ dispatchState[u].type = t; updateDispatch(u); }
-function toggleDispatchCancel(u){ dispatchState[u].cancel = !dispatchState[u].cancel; updateDispatch(u); }
+function toggleDispatchCancel(u){ const S = dispatchState[u]; S.cancel = !S.cancel; S.autoMove = false; S.words = S.cancel ? ['출동중귀소'] : []; updateDispatch(u); }
 function quickDispatch(u, i){
   const q = DISPATCH_UNITS[u].quick[i];
   document.getElementById(`dp-${u}-action`).value = q.t;
-  dispatchState[u].verb = q.verb || null; dispatchState[u].cancel = false;
+  const S = dispatchState[u]; S.verb = q.verb || null;
+  if(S.cancel){ S.cancel = false; S.words = []; }
+  if(q.r) setWords(u, q.r);
   updateDispatch(u);
 }
 function clearDispatch(u){
-  ['place','content','action','hospital','note'].forEach(f => { const el = document.getElementById(`dp-${u}-${f}`); if(el) el.value = ''; });
-  dispatchState[u] = {type: DISPATCH_UNITS[u].type};
+  ['place','content','action','hospital','note','start','end','rep'].forEach(f => { const el = document.getElementById(`dp-${u}-${f}`); if(el) el.value = ''; });
+  dispatchState[u] = {type: DISPATCH_UNITS[u].type, words:[]};
+  document.getElementById(`dp-${u}-date`).value = todayStr();
   updateDispatch(u);
 }
 function copyDispatchTo(from, to){
-  ['place','content'].forEach(f => { document.getElementById(`dp-${to}-${f}`).value = document.getElementById(`dp-${from}-${f}`).value; });
+  ['place','content','date'].forEach(f => { document.getElementById(`dp-${to}-${f}`).value = document.getElementById(`dp-${from}-${f}`).value; });
   updateDispatch(to);
   document.getElementById(`dp-${to}`).scrollIntoView({behavior:'smooth', block:'nearest'});
 }
@@ -2383,15 +2491,22 @@ function initDispatch(){
         <div class="dispatch-field"><label for="dp-${u}-place">1. 장소</label><input type="text" class="text-input" id="dp-${u}-place" placeholder="P119 주소 (건물명)" oninput="updateDispatch('${u}')" onkeydown="if(event.key==='Enter'){event.preventDefault(); document.getElementById('dp-${u}-content').focus();}"></div>
         <div class="dispatch-field"><label for="dp-${u}-content">2. 내용</label><textarea rows="3" id="dp-${u}-content" placeholder="P119 신고내용을 그대로 붙여넣기" oninput="updateDispatch('${u}')"></textarea></div>
         <div class="dispatch-field"><label for="dp-${u}-action">3. 조치사항</label><input type="text" class="text-input" id="dp-${u}-action" placeholder="모르면 비워 두세요" oninput="updateDispatch('${u}')">
-          <div class="chip-row">${U.quick.map((q,i)=>`<button class="chip" onclick="quickDispatch('${u}',${i})">${q.l}</button>`).join('')}<button class="chip" id="dp-${u}-cancel" onclick="toggleDispatchCancel('${u}')">취소로 귀소</button></div></div>
-        ${u==='ems' ? `<div class="dispatch-field"><label for="dp-ems-hospital">이송 병원 (이송 안 했으면 비워 두기)</label><input type="text" class="text-input" id="dp-ems-hospital" placeholder="예: 부산대학교병원" oninput="updateDispatch('ems')"></div>` : ''}
+          <div class="chip-row">${U.quick.map((q,i)=>`<button class="chip" onclick="quickDispatch('${u}',${i})">${q.l}</button>`).join('')}<button class="chip" id="dp-${u}-cancel" onclick="toggleDispatchCancel('${u}')">출동 중 취소</button></div></div>
+        ${u==='ems' ? `<div class="dispatch-field"><label for="dp-ems-hospital">이송 병원 (이송 안 했으면 비워 두기)</label><input type="text" class="text-input" id="dp-ems-hospital" placeholder="예: 부산대학교병원" oninput="onHospital()"></div>` : ''}
+        <div class="dispatch-field"><label>결과어 (실제로 한 일을 모두 선택)</label><div>${[...new Set(RESULT_WORDS.map(r=>r.g))].map(g=>`<div class="rw-group"><span>${g}</span><div class="chip-row">${RESULT_WORDS.map((r,i)=>r.g===g?`<button class="chip" data-word="${i}" onclick="toggleWord('${u}',${i})">${r.w}</button>`:'').join('')}</div></div>`).join('')}</div></div>
+        <div class="dispatch-field" id="dp-${u}-repbox"><label for="dp-${u}-rep">대표기록 번호</label><input type="text" class="text-input" id="dp-${u}-rep" oninput="updateDispatch('${u}')"></div>
+        <div class="dispatch-field"><label>출동 날짜 · 출동 시각 · 귀소 시각 (간식비 판단용)</label><div class="dp-times"><input type="date" class="text-input" aria-label="출동 날짜" id="dp-${u}-date" value="${todayStr()}" onchange="updateDispatch('${u}')"><input type="time" class="text-input" aria-label="출동 시각" id="dp-${u}-start" oninput="updateDispatch('${u}')"><input type="time" class="text-input" aria-label="귀소 시각" id="dp-${u}-end" oninput="updateDispatch('${u}')"></div></div>
         <div class="dispatch-field"><label for="dp-${u}-note">센터가 비었을 때</label><select id="dp-${u}-note" onchange="updateDispatch('${u}')"><option value="">해당 없음</option><option value="all">모든 근무자 출동</option><option value="trip">모든 근무자 출동 및 출장</option></select></div>
       </div><div class="dp-out"><div class="dp-preview" id="dp-${u}-preview"></div>
+        <div class="verdicts" id="dp-${u}-verdict"></div>
         <div class="dp-hint" id="dp-${u}-hint"></div>
         <button class="btn" onclick="copyWithButton(buildDispatch('${u}'), this, '${U.name} 출동 내용이 복사되었습니다.')">${U.name} 복사</button></div></div>
     </div>`;
   }).join('');
   Object.keys(DISPATCH_UNITS).forEach(updateDispatch);
+  const T = {Y:'가능', N:'불가', L:'가능 (생활안전은 불가)', F:'화재 출동만 가능', C:'위험 정황 있으면 가능', R:'대표기록으로'};
+  document.getElementById('rw-table').innerHTML = `<table class="rw-table"><thead><tr><th>구분</th><th>결과어</th><th>출동가산금</th><th>야간출동간식비</th></tr></thead><tbody>${RESULT_WORDS.map(r=>`<tr><td>${r.g==='기타'?'생활안전 외':r.g}</td><td>${r.w==='동일출동'?'동일출동(대표기록 번호)':r.w}</td><td>${T[r.pay]||'함께 적은 결과어로'}</td><td>${T[r.meal]||'함께 적은 결과어로'}</td></tr>`).join('')}</tbody></table>
+    <div class="dp-hint">구분은 묶음일 뿐, 차량과 관계없이 실제로 한 활동을 적습니다. 간식비는 21:00~다음 날 06:00에 일부라도 포함되어야 하고, 2027년 1월 1일 출동부터 30분 요건이 없어집니다.<br>판단은 참고용입니다. 최종 확인은 출동결과어 도우미로 하고, 다르면 복무담당자에게 문의하세요.</div>`;
 }
 
 /* ---------------- 작성 도우미 ---------------- */
@@ -2470,10 +2585,27 @@ function lintDuty(text, month = new Date().getMonth()+1){
   });
   return out;
 }
+function lintResult(text){
+  if(!/^물금\S*\(양산 \d+호\) \S+출동/m.test(text) && !/^결과\s*:/m.test(text)) return [];
+  const out = [], add = (w, m) => out.push({w:w.trim().slice(0,60), m});
+  const lines = text.split('\n').map(l=>l.trim()).filter(Boolean), at = lines.findIndex(l => /^결과\s*:/.test(l));
+  if(at < 0){ add(lines[0], '마지막 줄에 결과어 적기 (예: 결과 : 현장도착, 이송)'); return out; }
+  const line = lines[at], words = line.replace(/^결과\s*:\s*/, '').split(/\s*,\s*/).filter(Boolean);
+  if(at !== lines.length-1) add(line, '결과 줄은 내용의 맨 마지막에 두기');
+  if(!words.length) add(line, '결과어가 비어 있음');
+  words.forEach(w => {
+    if(/^동일출동/.test(w)){ if(!/^동일출동\(.*\d.*\)$/.test(w)) add(line, '동일출동은 괄호 안에 대표기록 번호 적기'); return; }
+    if(RESULT_WORDS.some(r => r.w === w)) return;
+    const near = RESULT_WORDS.filter(r => r.w.startsWith(w.replace(/\(.*$/,'')) && w.length > 1).map(r => r.w);
+    add(line, `"${w}"은(는) 결과어가 아님` + (near.length ? ` → ${near.join(' 또는 ')}` : NOT_RESULT_WORDS.includes(w.replace(/\s/g,'')) ? ' (근무내용에 적는 말)' : ''));
+  });
+  if(words.length === 1 && words[0] === '현장도착') add(line, '「현장도착」은 다른 결과어와 함께 쓰기');
+  return out;
+}
 function renderLint(){
   const text = document.getElementById('lint-input').value, box = document.getElementById('lint-result');
   if(!text.trim()){ box.innerHTML = ''; return; }
-  const r = lintDuty(text);
+  const r = [...lintResult(text), ...lintDuty(text)];
   box.innerHTML = r.length ? r.map(x=>`<div class="lint-item"><b>${escapeHtml(x.m)}</b><br>${escapeHtml(x.w)}</div>`).join('')
     : '<div class="lint-ok">문구에서 걸리는 것이 없습니다. 인원·시간 겹침은 검증기로 확인하세요.</div>';
 }
