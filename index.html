@@ -755,6 +755,57 @@
   .calendar-event-more{font-size:10px; color:var(--text-dim);}
   .calendar-color-swatch{width:22px; height:22px; border-radius:50%; cursor:pointer; border:2px solid transparent; flex-shrink:0;}
   .calendar-color-swatch.active{border-color:var(--text);}
+  .calendar-day-top{display:flex; align-items:center; justify-content:space-between; gap:4px;}
+  .calendar-day-top .team-tag{font-size:10.5px; padding:1px 6px;}
+  .calendar-day.dim-team .team-tag{opacity:.25;}
+  .calendar-day.my-team{background:var(--surface-2); border-color:#4A5064;}
+  .calendar-day.my-team.today, .calendar-day.my-team.selected{border-color:var(--accent);}
+  .calendar-event-chip.from-ho{background:transparent !important; border:1px solid var(--accent); color:var(--accent); padding:1px 5px;}
+  .cal-team-filter{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:12px; padding-top:12px; border-top:1px solid var(--border-soft); font-size:12px; color:var(--text-dim);}
+  .cal-panel-row{display:flex; align-items:center; gap:10px; padding:8px 0; border-top:1px solid var(--border);}
+  .cal-src{font-size:11px; padding:2px 7px; border-radius:6px; border:1px solid var(--accent); color:var(--accent); flex-shrink:0;}
+  .cal-src.tr{border-color:var(--blue); color:var(--blue);}
+  @media(max-width:700px){.calendar-grid,.calendar-weekday-row{gap:3px;} .calendar-day{padding:4px; min-width:0;} .calendar-day-top{flex-direction:column; align-items:flex-start;}}
+
+  /* ---------- 출동 / 작성 도우미 ---------- */
+  .dp-unit{margin-bottom:16px;}
+  .dp-unit.pump{border-left:3px solid var(--red);}
+  .dp-unit.ems{border-left:3px solid var(--blue);}
+  .dp-head{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;}
+  .dp-head h3{font-size:17px; font-weight:700;}
+  .dp-head .sub{font-size:12.5px; color:var(--text-dim);}
+  .dp-head .right{margin-left:auto; display:flex; gap:6px; flex-wrap:wrap;}
+  .dp-body{display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:20px;}
+  @media(max-width:1000px){.dp-body{grid-template-columns:minmax(0,1fr);}}
+  .chip-row{display:flex; gap:6px; flex-wrap:wrap;}
+  .chip{background:var(--surface-2); border:1px solid var(--border); color:var(--text-dim); border-radius:8px; padding:6px 11px; font-size:12.5px; font-family:inherit; cursor:pointer;}
+  .chip:hover{color:var(--text); border-color:var(--text-faint);}
+  .chip.on{background:var(--accent-soft); border-color:var(--accent); color:var(--accent); font-weight:600;}
+  .chip:focus-visible,.btn:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+  .dispatch-field .text-input, .dispatch-field textarea, .dispatch-field select{width:100%;}
+  .dispatch-field select{background:var(--surface-2); border:1px solid var(--border); color:var(--text); border-radius:var(--radius-sm); padding:9px 12px; font-family:inherit; font-size:13px;}
+  .dispatch-field .chip-row{margin-top:7px;}
+  .dp-preview{background:var(--bg); border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px; white-space:pre-wrap; word-break:break-word; font-size:13px; line-height:1.65; min-height:150px; font-family:inherit;}
+  .dp-hint{font-size:12px; color:var(--text-dim); line-height:1.6; margin-top:10px;}
+  .dp-hint b{color:var(--text);}
+  .dp-out{display:flex; flex-direction:column;}
+  .dp-out .btn{margin-top:12px; align-self:flex-end;}
+  .btn.done{background:var(--green); color:#0C0E13;}
+  .helper-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:start;}
+  @media(max-width:1000px){.helper-grid{grid-template-columns:minmax(0,1fr);}}
+  .helper-fields{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-bottom:12px;}
+  .helper-fields .wide{grid-column:1/-1;}
+  .helper-fields .dispatch-field{margin:0;}
+  .helper-out{margin-top:10px;}
+  .helper-out .dp-preview{min-height:0; max-height:230px; overflow:auto;}
+  .helper-out-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:12.5px; color:var(--text-dim);}
+  .lint-item{padding:10px 12px; border-radius:var(--radius-sm); background:var(--red-soft); margin-top:8px; font-size:13px; line-height:1.55;}
+  .lint-item b{color:var(--red);}
+  .lint-ok{padding:10px 12px; border-radius:var(--radius-sm); background:var(--green-soft); color:var(--green); margin-top:8px; font-size:13px;}
+  .auto-due{font-size:11px; color:var(--accent);}
+  #save-status.bad{color:var(--red);}
+  .foot-link{background:none; border:none; color:var(--text-dim); font:inherit; font-size:11px; cursor:pointer; padding:4px 0 0; text-align:left; text-decoration:underline;}
+  .toast-message.bad{border-color:var(--red);}
 </style>
 </head>
 <body>
@@ -782,6 +833,10 @@
     <div class="nav-item" data-view="dispatch">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
       출동
+    </div>
+    <div class="nav-item" data-view="helper">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>
+      작성 도우미
     </div>
     <div class="nav-item nav-parent" id="nav-journal-toggle">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M4 9h16"/><path d="M9 4v16"/></svg>
@@ -839,6 +894,7 @@
   <div class="sidebar-foot">
     <div id="save-status" aria-live="polite">저장 기록 없음</div>
     <div id="sidebar-clock">--:--:--</div>
+    <button class="foot-link" onclick="downloadBackup()">백업 파일 받기</button>
   </div>
 </div>
 
@@ -864,7 +920,7 @@
           <div class="ho-form-row">
             <input type="date" class="due-input ho-due" id="ho-due">
           </div>
-          <textarea id="ho-content" rows="2" placeholder="전달할 내용을 입력하세요 (예: A거래처 계약서 서명 필요, 내일까지 회신)"></textarea>
+          <textarea id="ho-content" rows="2" placeholder="전달할 내용을 입력하세요 (예: [12.29.] 14시 수요조사 회신 → 날짜를 쓰면 캘린더에 자동 표시)"></textarea>
           <div style="margin-top:10px; text-align:right;">
             <button class="btn" onclick="addHandover()">인수인계 등록</button>
           </div>
@@ -995,59 +1051,26 @@
     <div class="topbar">
       <div>
         <div class="page-title">출동</div>
-        <div class="page-sub">출동 종류별로 장소와 내용을 채우고 바로 복사해서 사용하세요 (데이터는 저장되지 않습니다)</div>
+        <div class="page-sub">P119 신고내용을 넣으면 e-사람 근무일지 양식으로 만들어집니다 (입력한 내용은 저장되지 않습니다)</div>
       </div>
     </div>
-    <div class="grid dispatch-grid">
-      <div class="card dispatch-card">
-        <div class="section-head"><h3>화재 출동함</h3></div>
-        <div class="dispatch-field">
-          <label>1. 장소</label>
-          <input type="text" class="text-input" id="dispatch-fire1-place" placeholder="출동 장소" onkeydown="handlePlaceEnter(event, 'dispatch-fire1-content')">
-        </div>
-        <div class="dispatch-field">
-          <label>2. 내용</label>
-          <textarea rows="3" id="dispatch-fire1-content" placeholder="출동 내용" onkeydown="handleContentEnter(event, 'fire1', '화재 출동함', this)"></textarea>
-        </div>
-        <button class="btn" id="btn-copy-fire1" onclick="copyDispatch('fire1','화재 출동함', this)">복사</button>
-      </div>
-      <div class="card dispatch-card">
-        <div class="section-head"><h3>구조 출동함</h3></div>
-        <div class="dispatch-field">
-          <label>1. 장소</label>
-          <input type="text" class="text-input" id="dispatch-rescue1-place" placeholder="출동 장소" onkeydown="handlePlaceEnter(event, 'dispatch-rescue1-content')">
-        </div>
-        <div class="dispatch-field">
-          <label>2. 내용</label>
-          <textarea rows="3" id="dispatch-rescue1-content" placeholder="출동 내용" onkeydown="handleContentEnter(event, 'rescue1', '구조 출동함', this)"></textarea>
-        </div>
-        <button class="btn" id="btn-copy-rescue1" onclick="copyDispatch('rescue1','구조 출동함', this)">복사</button>
-      </div>
-      <div class="card dispatch-card">
-        <div class="section-head"><h3>구급 출동함</h3></div>
-        <div class="dispatch-field">
-          <label>1. 장소</label>
-          <input type="text" class="text-input" id="dispatch-ems1-place" placeholder="출동 장소" onkeydown="handlePlaceEnter(event, 'dispatch-ems1-content')">
-        </div>
-        <div class="dispatch-field">
-          <label>2. 내용</label>
-          <textarea rows="3" id="dispatch-ems1-content" placeholder="출동 내용" onkeydown="handleContentEnter(event, 'ems1', '구급 출동함', this)"></textarea>
-        </div>
-        <button class="btn" id="btn-copy-ems1" onclick="copyDispatch('ems1','구급 출동함', this)">복사</button>
-      </div>
-      <div class="card dispatch-card">
-        <div class="section-head"><h3>기타안전 출동함</h3></div>
-        <div class="dispatch-field">
-          <label>1. 장소</label>
-          <input type="text" class="text-input" id="dispatch-safety1-place" placeholder="출동 장소" onkeydown="handlePlaceEnter(event, 'dispatch-safety1-content')">
-        </div>
-        <div class="dispatch-field">
-          <label>2. 내용</label>
-          <textarea rows="3" id="dispatch-safety1-content" placeholder="출동 내용" onkeydown="handleContentEnter(event, 'safety1', '기타안전 출동함', this)"></textarea>
-        </div>
-        <button class="btn" id="btn-copy-safety1" onclick="copyDispatch('safety1','기타안전 출동함', this)">복사</button>
+    <div id="dispatch-units"></div>
+  </div>
+
+  <!-- HELPER -->
+  <div class="view" id="view-helper">
+    <div class="topbar">
+      <div>
+        <div class="page-title">작성 도우미</div>
+        <div class="page-sub">빈칸만 채우고 복사해서 e-사람에 붙여넣으세요 (입력한 이름은 저장되지 않습니다)</div>
       </div>
     </div>
+    <div class="card" style="margin-bottom:16px;">
+      <div class="section-head"><h3>문구 검사</h3><span class="count">검증기에서 자주 걸리는 것</span></div>
+      <textarea id="lint-input" rows="4" placeholder="작성한 근무일지 내용을 붙여넣으면 바로 검사합니다" oninput="renderLint()"></textarea>
+      <div id="lint-result"></div>
+    </div>
+    <div class="helper-grid" id="helper-cards"></div>
   </div>
 
   <!-- CALENDAR -->
@@ -1055,7 +1078,7 @@
     <div class="topbar">
       <div>
         <div class="page-title">일정 캘린더</div>
-        <div class="page-sub">날짜를 클릭해 일정을 등록하고 색상으로 구분하세요</div>
+        <div class="page-sub">팀 근무일과 인수인계 날짜가 함께 표시됩니다. 날짜를 클릭하면 일정을 추가할 수 있어요</div>
       </div>
     </div>
     <div class="card" style="margin-bottom:16px;">
@@ -1067,6 +1090,7 @@
           <button class="btn ghost sm" onclick="calendarChangeMonth(1)">다음 →</button>
         </div>
       </div>
+      <div class="cal-team-filter" id="cal-team-filter"></div>
     </div>
     <div class="card" style="padding:12px;">
       <div class="calendar-weekday-row">
@@ -1085,6 +1109,7 @@
         <button class="btn" onclick="addCalendarEvent()">추가</button>
       </div>
       <div id="calendar-color-picker" style="display:flex; gap:8px; margin-bottom:16px;"></div>
+      <div id="calendar-auto-list"></div>
       <div id="calendar-event-list"></div>
       <div class="empty" id="calendar-event-empty" style="display:none;">등록된 일정이 없습니다</div>
     </div>
@@ -1287,83 +1312,203 @@ function setupMonitorPosition() {
   }
 }
 
-/* ---------------- Storage ---------------- */
+/* ---------------- Storage ----------------
+   서버(Firestore) 문서 하나(flow/state)를 여러 사람이 함께 쓴다.
+   통째로 덮어쓰지 않고, 마지막으로 받은 서버 내용(syncBase)과 비교해 "내가 바꾼 것"만 합쳐 올린다. */
+const LIST_KEYS = ['handovers','trainings','projects','journals','notes','notices','memos','checklists','calendarEvents'];
+const cloneObj = o => JSON.parse(JSON.stringify(o));
+const sameJson = (a,b) => stableStr(a) === stableStr(b);
+function stableStr(v){
+  if(Array.isArray(v)) return '[' + v.map(stableStr).join(',') + ']';
+  if(v && typeof v === 'object') return '{' + Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+stableStr(v[k])).join(',') + '}';
+  return JSON.stringify(v === undefined ? null : v);
+}
+const itemKey = it => (it && it.id) || stableStr(it);
+let syncBase = null;      // 마지막으로 확인한 서버 내용
+let syncDirty = false;    // 아직 서버에 못 올린 변경이 있는지
+let serverReady = false;  // 서버 내용을 한 번이라도 받았는지 (받기 전에는 절대 올리지 않음)
+let syncing = false, syncAgain = false, pendingRemote = null, renderPending = false;
+
+function mergeList(base, local, remote){
+  base = base || []; local = local || []; remote = remote || [];
+  const map = arr => new Map(arr.map(it => [itemKey(it), it]));
+  const B = map(base), L = map(local), R = map(remote);
+  const keep = new Map();
+  R.forEach((r, k) => {
+    if(B.has(k) && !L.has(k)) return;                                   // 내가 지움
+    keep.set(k, (L.has(k) && B.has(k) && !sameJson(L.get(k), B.get(k))) ? L.get(k) : r);
+  });
+  L.forEach((l, k) => {
+    if(R.has(k)) return;
+    if(B.has(k) && sameJson(l, B.get(k))) return;                       // 다른 사람이 지움
+    keep.set(k, l);                                                     // 내가 추가했거나 고침
+  });
+  const common = (a, X, Y) => a.map(itemKey).filter(k => X.has(k) && Y.has(k)).join('|');
+  const reordered = common(base, B, L) !== common(local, B, L);
+  const first = (reordered ? local : remote).map(itemKey), second = (reordered ? remote : local).map(itemKey);
+  const order = first.filter(k => keep.has(k));
+  second.forEach((k, i) => {
+    if(!keep.has(k) || order.includes(k)) return;
+    let at = 0;
+    for(let j = i-1; j >= 0; j--){ const p = order.indexOf(second[j]); if(p >= 0){ at = p+1; break; } }
+    order.splice(at, 0, k);
+  });
+  return order.map(k => keep.get(k));
+}
+function mergeState(base, local, remote){
+  base = base || {};
+  const out = Object.assign({}, local, remote);
+  LIST_KEYS.forEach(k => { out[k] = mergeList(base[k], local[k], remote[k]); });
+  if(local.excelPad && !sameJson(local.excelPad, base.excelPad) && (base.excelPad || !remote.excelPad)) out.excelPad = local.excelPad;
+  return cloneObj(out);
+}
+function parseRemote(snap){
+  const d = snap.exists ? snap.data() : null;
+  return d && d.payload ? JSON.parse(d.payload) : {};
+}
+function persistLocal(){
+  try{
+    localStorage.setItem('flow-state', JSON.stringify(state));
+    localStorage.setItem('flow-dirty', syncDirty ? '1' : '0');
+    if(syncBase) localStorage.setItem('flow-base', JSON.stringify(syncBase));
+  }catch(e){}
+}
+function isEditingList(){
+  const a = document.activeElement;
+  return !!(a && (a.isContentEditable || a.classList.contains('ho-inline-due'))) || !!document.querySelector('.dragging');
+}
+function renderFromServer(){
+  if(isEditingList()){ renderPending = true; return; }   // 누가 쓰는 중이면 끝난 뒤에 그린다
+  renderPending = false;
+  ensureExcelPad(); renderAll();
+}
+document.addEventListener('focusout', ()=> setTimeout(()=>{ if(renderPending) renderFromServer(); }, 50));
+document.addEventListener('dragend', ()=> setTimeout(()=>{ if(renderPending) renderFromServer(); }, 50));
+
+function applyRemote(remote){
+  const next = syncDirty ? mergeState(syncBase, state, remote) : Object.assign({}, state, cloneObj(remote));
+  const changed = !sameJson(next, state);
+  state = next; syncBase = cloneObj(remote); serverReady = true;
+  LIST_KEYS.forEach(k => { if(!Array.isArray(state[k])) state[k] = []; });
+  persistLocal();
+  if(changed) renderFromServer();
+  if(syncDirty) pushState(); else setSaveStatus('ok');
+}
+function listenServer(){
+  FLOW_DOC_REF.onSnapshot({includeMetadataChanges:true}, snap => {
+    if(snap.metadata.fromCache || snap.metadata.hasPendingWrites) return;
+    let remote;
+    try{ remote = parseRemote(snap); }
+    catch(e){ console.error('서버 내용을 읽지 못했습니다', e); setSaveStatus('bad'); return; }
+    if(syncing) pendingRemote = remote; else applyRemote(remote);
+  }, err => {
+    console.error('서버(Firestore) 연결 실패', err);
+    setSaveStatus('bad'); setTimeout(listenServer, 30000);
+  });
+}
 async function loadState(){
   setupMonitorPosition();
   try{
     const localBackup = localStorage.getItem('flow-state');
-    if(localBackup) {
-      state = Object.assign(state, JSON.parse(localBackup));
-    }
+    if(localBackup) state = Object.assign(state, JSON.parse(localBackup));
+    syncBase = JSON.parse(localStorage.getItem('flow-base') || 'null');
+    syncDirty = localStorage.getItem('flow-dirty') === '1';
   }catch(e){}
-
-  try{
-    const snap = await FLOW_DOC_REF.get();
-    if(snap.exists){
-      const remote = snap.data();
-      if(remote && remote.payload){
-        state = Object.assign(state, JSON.parse(remote.payload));
-      }
-    }
-  }catch(e){
-    console.error('서버(Firestore) 불러오기 실패, 로컬 백업 데이터로 표시합니다', e);
-  }
-
-  if(!state.memos) state.memos = [];
-  if(!state.checklists) state.checklists = [];
-  if(!state.calendarEvents) state.calendarEvents = [];
+  LIST_KEYS.forEach(k => { if(!Array.isArray(state[k])) state[k] = []; });
   ensureExcelPad();
-  
-  // 3일 지난 임시 메모 청소 로직
-  const nowTime = Date.now();
-  state.memos = state.memos.filter(m => !m.expiryAt || m.expiryAt > nowTime);
-  
+
   const urlParams = new URLSearchParams(window.location.search);
   if(urlParams.get('view') === 'handover'){
     switchView('handover');
     window.history.replaceState({}, document.title, window.location.pathname);
   }
-
   renderAll();
-  renderSaveStatus();
   renderTodayTeamIndicators();
+  setSaveStatus('wait');
+  listenServer();
+  setTimeout(()=>{ if(!serverReady) setSaveStatus('bad'); }, 10000);
 }
 
 function saveState(){
-  try{ 
-    const serialized = JSON.stringify(state);
-    const savedAt = new Date();
-    localStorage.setItem('flow-state', serialized);
-    localStorage.setItem('flow-last-saved-at', savedAt.toISOString());
-    renderSaveStatus(savedAt);
-    FLOW_DOC_REF.set({
-      payload: serialized,
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-    }).catch(err => {
-      console.error('서버(Firestore) 저장 실패, 이 기기에는 저장되었습니다', err);
-    });
-    showSaveToast(savedAt);
-  } catch(e){}
+  const now = Date.now();
+  state.memos = state.memos.filter(m => !m.expiryAt || m.expiryAt > now);  // 3일 지난 임시 메모 정리
+  syncDirty = true;
+  persistLocal();
+  pushState();
 }
+async function pushState(){
+  if(!serverReady){ setSaveStatus('wait'); return; }
+  if(syncing){ syncAgain = true; return; }
+  syncing = true; syncAgain = false;
+  setSaveStatus('wait');
+  const sent = cloneObj(state);
+  let ok = false, wrote = false;
+  try{
+    const merged = await db.runTransaction(async tx => {
+      const remote = parseRemote(await tx.get(FLOW_DOC_REF));
+      const m = mergeState(syncBase, sent, remote);
+      wrote = !sameJson(m, remote);
+      if(wrote) tx.set(FLOW_DOC_REF, { payload: JSON.stringify(m), updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+      return m;
+    });
+    const next = mergeState(sent, state, merged);   // 올리는 사이에 더 쓴 내용 보존
+    const changed = !sameJson(next, state);
+    state = next; syncBase = merged;
+    syncDirty = !sameJson(state, merged);
+    ok = true;
+    persistLocal();
+    if(changed) renderFromServer();
+  }catch(err){
+    console.error('서버(Firestore) 저장 실패, 이 기기에는 보관되었습니다', err);
+  }
+  syncing = false;
+  if(ok){
+    const queued = pendingRemote; pendingRemote = null;
+    if(wrote) {
+      try{ localStorage.setItem('flow-last-saved-at', new Date().toISOString()); }catch(e){}
+      showToast('서버에 저장되었습니다.');
+    }
+    setSaveStatus('ok');
+    // 저장 중에 도착한 서버 내용은 옛것일 수 있으므로 최신본을 다시 받아 맞춘다
+    if(queued && !sameJson(queued, syncBase)){
+      try{ const snap = await FLOW_DOC_REF.get({source:'server'}); if(!syncing) applyRemote(parseRemote(snap)); }catch(e){}
+    }
+    if(syncDirty || syncAgain) pushState();
+  } else {
+    pendingRemote = null;
+    setSaveStatus('bad');
+    showToast('서버 저장 실패. 이 PC에만 보관 중이며 자동으로 다시 시도합니다.', true);
+    setTimeout(()=>{ if(syncDirty) pushState(); }, 30000);
+  }
+}
+window.addEventListener('online', ()=>{ if(syncDirty) pushState(); });
 
 function formatSavedTime(date){
   return date.toLocaleTimeString('ko-KR', { hour12: false });
 }
-function renderSaveStatus(savedAt){
-  const status = document.getElementById('save-status');
-  if(!status) return;
-  const storedAt = savedAt || localStorage.getItem('flow-last-saved-at');
-  const date = storedAt instanceof Date ? storedAt : (storedAt ? new Date(storedAt) : null);
-  status.textContent = date && !Number.isNaN(date.getTime()) ? `저장됨 ${formatSavedTime(date)}` : '저장 기록 없음';
+function setSaveStatus(kind){
+  const el = document.getElementById('save-status');
+  if(!el) return;
+  el.classList.toggle('bad', kind === 'bad');
+  if(kind === 'wait'){ el.textContent = serverReady ? '저장 중…' : '서버 연결 중…'; return; }
+  if(kind === 'bad'){ el.textContent = syncDirty ? '⚠ 이 PC에만 저장됨' : '⚠ 서버 연결 안 됨'; return; }
+  let at = null; try{ at = localStorage.getItem('flow-last-saved-at'); }catch(e){}
+  const d = at ? new Date(at) : null;
+  el.textContent = d && !Number.isNaN(d.getTime()) ? `서버 저장됨 ${formatSavedTime(d)}` : '서버 연결됨';
 }
-
-function showSaveToast(savedAt = new Date()) {
-  const container = document.getElementById('toast-container');
+function showToast(msg, bad){
   const toast = document.createElement('div');
-  toast.className = 'toast-message';
-  toast.innerHTML = `<span class="toast-time">[${formatSavedTime(savedAt)}]</span> 성공적으로 자동 저장되었습니다.`;
-  container.appendChild(toast);
+  toast.className = 'toast-message' + (bad ? ' bad' : '');
+  toast.innerHTML = `<span class="toast-time">[${formatSavedTime(new Date())}]</span> `;
+  toast.appendChild(document.createTextNode(msg));
+  document.getElementById('toast-container').appendChild(toast);
   setTimeout(() => { toast.remove(); }, 3000);
+}
+function downloadBackup(){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 1)], {type:'application/json'}));
+  a.download = `FLOW_백업_${todayStr()}.json`;
+  a.click(); setTimeout(()=> URL.revokeObjectURL(a.href), 5000);
 }
 
 function goToHandoverWithRefresh() {
@@ -1590,11 +1735,33 @@ function deleteHandover(id){
 }
 function updateHandoverText(id, el){
   const h = state.handovers.find(h=>h.id===id); if(!h) return;
-  h.text = el.innerText.trim() || h.text; saveState();
+  const t = el.innerText.trim(); if(!t || t === h.text) return;
+  h.text = t; saveState(); setTimeout(renderHandovers, 0);
 }
+// 내용에 적힌 날짜([12.29.], 12/29, 12월 29일, 2026-12-29)를 읽는다. 작성일보다 앞선 날짜는 지난 일로 보고 넘긴다.
+function handoverCreated(h){
+  const t = parseInt(String(h.id).slice(0,8), 36);
+  return t > 1.6e12 && t < 4e12 ? new Date(t) : new Date();
+}
+function dateFromText(text, created){
+  const base = new Date(created.getFullYear(), created.getMonth(), created.getDate());
+  const re = /(?<!\d)(?:(20\d{2})\s*[.\-\/년]\s*)?(\d{1,2})(?:\s*월\s*(\d{1,2})\s*일|\.\s?(\d{1,2})(?=\.(?!\d)|\s*[\])(~])|\/(\d{1,2})(?![\d\/팀명건]))|(20\d{2})-(\d{1,2})-(\d{1,2})/g;
+  let m;
+  while((m = re.exec(text))){
+    const year = +(m[1] || m[6] || 0), mo = +(m[2] || m[7]), d = +(m[3] || m[4] || m[5] || m[8]);
+    if(mo < 1 || mo > 12 || d < 1 || d > 31) continue;
+    let dt = new Date(year || base.getFullYear(), mo-1, d);
+    if(dt.getMonth() !== mo-1) continue;
+    if(!year && base - dt > 180*86400000) dt = new Date(base.getFullYear()+1, mo-1, d);
+    if(dt < base) continue;
+    return calendarDateStr(dt.getFullYear(), dt.getMonth(), dt.getDate());
+  }
+  return '';
+}
+function hoDue(h){ return h.due || (h.noAuto ? '' : dateFromText(h.text || '', handoverCreated(h))); }
 function updateHandoverDue(id, val){
   const h = state.handovers.find(h=>h.id===id); if(!h) return;
-  h.due = val; saveState(); renderHandovers();
+  h.due = val; h.noAuto = !val; saveState(); renderHandovers();
 }
 function dueFlag(due){
   if(!due) return null;
@@ -1604,7 +1771,7 @@ function dueFlag(due){
   return {type:'soon', label:`D-${diff}`};
 }
 function hoRowHtml(h, editable){
-  const flag = dueFlag(h.due);
+  const due = hoDue(h), flag = dueFlag(due);
   return `
     <div class="ho-row">
       <div class="checkbox ${h.done?'checked':''}" onclick="toggleHandover('${h.id}')">
@@ -1614,7 +1781,7 @@ function hoRowHtml(h, editable){
         ${editable ? `<div class="ho-content" contenteditable="true" onblur="updateHandoverText('${h.id}', this)">${escapeHtml(h.text)}</div>` : `<div class="ho-content ${h.done?'done':''}">${escapeHtml(h.text)}</div>`}
         <div class="ho-meta">
           <span class="team-tag ${teamClass[h.team]||'t1'}">${escapeHtml(h.team)}</span>
-          ${editable ? `<input type="date" class="due-input ho-inline-due" value="${h.due||''}" onchange="updateHandoverDue('${h.id}', this.value)">` : (h.due ? `<span class="ho-due-tag">마감 ${h.due}</span>` : '')}
+          ${editable ? `<input type="date" class="due-input ho-inline-due" value="${due}" onchange="updateHandoverDue('${h.id}', this.value)">${due && !h.due ? '<span class="auto-due">내용에서 자동</span>' : ''}` : (due ? `<span class="ho-due-tag">마감 ${due}</span>` : '')}
           ${(flag && !h.done) ? `<span class="due-flag ${flag.type}">${flag.label}</span>` : ''}
           ${h.done ? `<span class="ho-writer-tag">· ${h.doneAt} 완료</span>` : ''}
         </div>
@@ -1634,16 +1801,18 @@ function renderHandovers(){
   document.getElementById('ho-done-count').textContent = done.length+'건';
   document.getElementById('nav-handover-count').textContent = pending.length;
   renderAlerts(pending);
+  renderCalendar();
+  if(selectedCalendarDate) renderCalendarDayEventList();
 }
 function renderAlerts(pending){
   const groups = {overdue:[], today:[], soon:[]};
-  pending.forEach(h=>{ const flag = dueFlag(h.due); if(flag && groups[flag.type]) groups[flag.type].push(h); });
+  pending.forEach(h=>{ const flag = dueFlag(hoDue(h)); if(flag && groups[flag.type]) groups[flag.type].push(h); });
   const titles = {overdue:'기한 초과', today:'오늘 마감', soon:'곧 마감'};
   const wrap = document.getElementById('ho-alerts');
   wrap.innerHTML = ['overdue','today','soon'].filter(k=>groups[k].length).map(k=>`
     <div class="alert-group">
       <div class="alert-group-title ${k}"><span class="dot"></span>${titles[k]} (${groups[k].length})</div>
-      ${groups[k].map(h=>`<div class="alert-item ${k}"><div class="alert-item-text">${escapeHtml(h.text)}</div></div>`).join('')}
+      ${groups[k].sort((a,b)=>hoDue(a).localeCompare(hoDue(b))).map(h=>`<div class="alert-item ${k}"><div class="alert-item-text">${k==='soon' ? dueFlag(hoDue(h)).label+' · ' : ''}${escapeHtml(h.text)}</div></div>`).join('')}
     </div>
   `).join('');
   document.getElementById('ho-alerts-empty').style.display = (groups.overdue.length+groups.today.length+groups.soon.length)? 'none':'block';
@@ -1687,7 +1856,7 @@ function renderMemos() {
     return;
   }
   
-  container.innerHTML = state.memos.map(m => `
+  container.innerHTML = state.memos.filter(m => !m.expiryAt || m.expiryAt > Date.now()).map(m => `
     <div class="memo-item">
       <div class="memo-top">
         <span class="memo-date">${m.date}</span>
@@ -1813,8 +1982,9 @@ function fallbackCopy(text, done){
   document.body.appendChild(ta); ta.select(); document.execCommand('copy');
   done(); document.body.removeChild(ta);
 }
-function copyJournalText(text, event){
+function copyJournalText(id, event){
   event.stopPropagation();
+  const text = (state.journals.find(j=>j.id===id)||{}).text || '';
   if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(text).then(()=>{
       const toast = document.createElement('div'); toast.className = 'toast-message';
@@ -1830,7 +2000,7 @@ function renderJournals(){
     const entries = state.journals.filter(j=>j.team===team);
     const container = document.getElementById('journal-list-'+n);
     container.innerHTML = entries.map(j=>`
-      <div class="card journal-card" draggable="true" data-id="${j.id}" onclick="copyJournalText('${j.text.replace(/'/g, "\\'")}', event)">
+      <div class="card journal-card" draggable="true" data-id="${j.id}" onclick="copyJournalText('${j.id}', event)">
         <div class="journal-top">
           <div class="journal-date">${j.date}</div>
           <div class="icon-btn" onclick="deleteJournal('${j.id}'); event.stopPropagation();"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></div>
@@ -2007,29 +2177,42 @@ function renderCalendar(){
     cells.push({ d:i, dateStr: calendarDateStr(ny, nm, i), otherMonth:true });
   }
 
+  const myTeam = calendarTeam();
+  const counts = TEAM_CYCLE.map(t => cells.filter(c => !c.otherMonth && getTeamForDate(c.dateStr) === t).length);
+  document.getElementById('cal-team-filter').innerHTML = '<span>우리 팀 강조</span>' +
+    ['', ...TEAM_CYCLE].map(t => `<button class="chip ${myTeam===t?'on':''}" onclick="setCalendarTeam('${t}')">${t || '없음'}</button>`).join('') +
+    `<span style="margin-left:auto;">이번 달 근무 ${TEAM_CYCLE.map((t,i)=>`${t} ${counts[i]}일`).join(' · ')}</span>`;
+
   let html = '';
   cells.forEach(cell=>{
-    const events = state.calendarEvents.filter(ev=>ev.date === cell.dateStr);
+    const team = getTeamForDate(cell.dateStr);
+    const events = [
+      ...state.handovers.filter(h=>!h.done && hoDue(h) === cell.dateStr).map(h=>({text:h.text, ho:true})),
+      ...state.calendarEvents.filter(ev=>ev.date === cell.dateStr)
+    ];
     const isToday = cell.dateStr === todayStrVal;
     const isSelected = cell.dateStr === selectedCalendarDate;
     let cls = 'calendar-day';
     if(cell.otherMonth) cls += ' other-month';
     if(isToday) cls += ' today';
     if(isSelected) cls += ' selected';
+    if(myTeam) cls += team === myTeam ? ' my-team' : ' dim-team';
     let chipsHtml = '';
     events.slice(0,3).forEach(ev=>{
-      chipsHtml += `<div class="calendar-event-chip" style="background:${ev.color};" title="${escapeHtml(ev.text)}">${escapeHtml(ev.text)}</div>`;
+      chipsHtml += `<div class="calendar-event-chip${ev.ho?' from-ho':''}" style="background:${ev.color||''};" title="${escapeHtml(ev.text)}">${escapeHtml(ev.text)}</div>`;
     });
     if(events.length > 3){
       chipsHtml += `<div class="calendar-event-more">+${events.length - 3}건 더</div>`;
     }
     html += `<div class="${cls}" onclick="openCalendarDayPanel('${cell.dateStr}')">
-      <div class="calendar-day-num">${cell.d}</div>
+      <div class="calendar-day-top"><span class="calendar-day-num">${cell.d}</span><span class="team-tag ${teamClass[team]}">${team}</span></div>
       ${chipsHtml}
     </div>`;
   });
   grid.innerHTML = html;
 }
+function calendarTeam(){ try{ return localStorage.getItem('flow-cal-team') || ''; }catch(e){ return ''; } }
+function setCalendarTeam(t){ try{ localStorage.setItem('flow-cal-team', t); }catch(e){} renderCalendar(); }
 function openCalendarDayPanel(dateStr){
   selectedCalendarDate = dateStr;
   const panel = document.getElementById('calendar-day-panel');
@@ -2037,7 +2220,8 @@ function openCalendarDayPanel(dateStr){
   if(panel) panel.style.display = 'block';
   const [y,m,d] = dateStr.split('-').map(Number);
   const weekday = ['일','월','화','수','목','금','토'][new Date(y, m-1, d).getDay()];
-  if(title) title.textContent = `${y}년 ${m}월 ${d}일 (${weekday}) 일정`;
+  const dayTeam = getTeamForDate(dateStr);
+  if(title) title.innerHTML = `${y}년 ${m}월 ${d}일 (${weekday}) <span class="team-tag ${teamClass[dayTeam]}">${dayTeam} 근무</span>`;
   renderCalendarColorPicker();
   renderCalendarDayEventList();
   renderCalendar();
@@ -2082,6 +2266,12 @@ function renderCalendarDayEventList(){
   const emptyEl = document.getElementById('calendar-event-empty');
   if(!list || !selectedCalendarDate) return;
   const events = state.calendarEvents.filter(ev => ev.date === selectedCalendarDate);
+  const hos = state.handovers.filter(h => hoDue(h) === selectedCalendarDate);
+  const trs = state.trainings.filter(t => t.date === selectedCalendarDate);
+  document.getElementById('calendar-auto-list').innerHTML =
+    hos.map(h => `<div class="cal-panel-row"><span class="cal-src">인수인계</span><span style="flex:1; ${h.done?'text-decoration:line-through; color:var(--text-dim);':''}">${escapeHtml(h.text)}</span><button class="btn ghost sm" onclick="toggleHandover('${h.id}')">${h.done?'되돌리기':'완료'}</button></div>`).join('') +
+    trs.map(t => `<div class="cal-panel-row"><span class="cal-src tr">훈련</span><span style="flex:1;">${escapeHtml([t.field, t.teamTraining, t.individualTraining].filter(Boolean).join(' · '))}</span></div>`).join('');
+  if(!events.length && (hos.length || trs.length)){ list.innerHTML = ''; if(emptyEl) emptyEl.style.display = 'none'; return; }
   if(!events.length){
     list.innerHTML = '';
     if(emptyEl) emptyEl.style.display = 'block';
@@ -2098,22 +2288,194 @@ function renderCalendarDayEventList(){
 }
 
 /* ---------------- Dispatch (출동) ---------------- */
-function stripLocalAddressPrefix(v){
-  if(!v) return v;
-  return v.replace(/^\s*(경상남도|경남)\s*양산시\s*/, '');
+const DISPATCH_TYPES = [
+  {k:'화재', code:'01 화재'}, {k:'구조', code:'02 구조'}, {k:'구급', code:'03 구급'},
+  {k:'생활안전', code:'05 생활안전'}, {k:'기타', code:'04 기타'}
+];
+const DISPATCH_UNITS = {
+  pump: { name:'물금펌프', no:'양산 18호', cls:'pump', type:'화재', verb:'출동', quick:[
+    {l:'속보설비', t:'현장 확인 및 안전조치, 관계자 교육 실시'},
+    {l:'동물', t:'시청 연락 및 안전조치'},
+    {l:'교통사고 구조', t:'요구조자 구조 및 현장 안전조치'},
+    {l:'CPR·구급 보조', t:'CPR 실시, 구급대 보조 및 인계', verb:'도착'}
+  ]},
+  ems: { name:'물금구급', no:'양산 50호', cls:'ems', type:'구급', verb:'도착', quick:[
+    {l:'환자평가·응급처치', t:'환자평가 및 응급처치 실시'},
+    {l:'CPR', t:'CPR 및 응급처치 실시'}
+  ]}
+};
+const dispatchState = { pump:{type:'화재'}, ems:{type:'구급'} };
+const DISPATCH_NOTES = { all:'* 모든 근무자 출동으로 인해 귀소 후 작성함', trip:'* 모든 근무자 출동 및 출장으로 인해 귀소 후 작성함' };
+
+function stripPhones(v){
+  return v.replace(/(?<!\d)0\d{1,2}[-. ]?\d{3,4}[-. ]?\d{4}(?!\d)/g, '').replace(/[ \t]*\/[ \t]*(?=\/|$)/gm, '').replace(/[ \t]{2,}/g, ' ').trim();
 }
-function handlePlaceEnter(event, targetContentId) {
-  if (event.key === 'Enter') {
-    event.preventDefault();
-    document.getElementById(targetContentId).focus();
-  }
+function fullAddress(v){
+  v = v.trim().replace(/^경남\s+/, '경상남도 ');
+  return /^양산시/.test(v) ? '경상남도 ' + v : v;
 }
-function handleContentEnter(event, type, title, textareaEl) {
-  if (event.key === 'Enter' && !event.shiftKey) {
-    event.preventDefault();
-    const btn = document.getElementById('btn-copy-' + type);
-    copyDispatch(type, title, btn);
-  }
+function withRo(word){  // 병원으로 / 의료원으로 / 의원으로 / 응급실로
+  const c = word.charCodeAt(word.length-1) - 0xAC00;
+  if(c < 0 || c > 11171) return word + '으로';
+  const f = c % 28; return word + (f === 0 || f === 8 ? '로' : '으로');
+}
+const dpVal = (u, f) => { const el = document.getElementById(`dp-${u}-${f}`); return el ? el.value.trim() : ''; };
+function buildDispatch(u){
+  const U = DISPATCH_UNITS[u], S = dispatchState[u];
+  const act = dpVal(u,'action'), hosp = dpVal(u,'hospital');
+  let result;
+  if(S.cancel) result = `${S.type === '구급' ? '구급' : '출동'}취소로 귀소함.`;
+  else result = `현장 ${(act && S.verb) || U.verb}하여${act ? ` ${act} ` : ' '.repeat(12)}후 ${hosp ? withRo(hosp) + ' 이송함.' : '귀소함.'}`;
+  const note = dpVal(u,'note');
+  return `${U.name}(${U.no}) ${S.type}출동\n\n1. 장소: ${fullAddress(dpVal(u,'place'))}\n2. 내용: ${stripPhones(dpVal(u,'content'))}\n3. 조치사항: ${result}${note ? '\n' + DISPATCH_NOTES[note] : ''}`;
+}
+function updateDispatch(u){
+  const S = dispatchState[u], raw = dpVal(u,'content');
+  if(!dpVal(u,'action')) S.verb = null;
+  document.getElementById(`dp-${u}-preview`).textContent = buildDispatch(u);
+  document.querySelectorAll(`#dp-${u} [data-type]`).forEach(b => b.classList.toggle('on', b.dataset.type === S.type));
+  document.getElementById(`dp-${u}-cancel`).classList.toggle('on', !!S.cancel);
+  const animal = S.type !== '구급' && /(동물|고양이|강아지|유기견|들개|떠돌이\s?개|고라니|멧돼지|뱀|너구리|벌집)/.test(raw);
+  const tips = [`e-사람: 신규 → 현장근무 → 상세구분 <b>${DISPATCH_TYPES.find(t=>t.k===S.type).code}</b>`,
+    `출동가산금 <b>예</b> / 간식비 <b>아니요</b>`];
+  if(animal) tips.push('동물구조라면 출동가산금 <b>아니요</b>');
+  if(stripPhones(raw) !== raw && /0\d{1,2}[-. ]?\d{3,4}[-. ]?\d{4}/.test(raw)) tips.push('전화번호는 자동으로 뺐습니다');
+  if(!S.cancel && !dpVal(u,'action')) tips.push('조치사항은 나중에 채우도록 12칸 비워 둡니다');
+  document.getElementById(`dp-${u}-hint`).innerHTML = tips.join('<br>');
+}
+function setDispatchType(u, t){ dispatchState[u].type = t; updateDispatch(u); }
+function toggleDispatchCancel(u){ dispatchState[u].cancel = !dispatchState[u].cancel; updateDispatch(u); }
+function quickDispatch(u, i){
+  const q = DISPATCH_UNITS[u].quick[i];
+  document.getElementById(`dp-${u}-action`).value = q.t;
+  dispatchState[u].verb = q.verb || null; dispatchState[u].cancel = false;
+  updateDispatch(u);
+}
+function clearDispatch(u){
+  ['place','content','action','hospital','note'].forEach(f => { const el = document.getElementById(`dp-${u}-${f}`); if(el) el.value = ''; });
+  dispatchState[u] = {type: DISPATCH_UNITS[u].type};
+  updateDispatch(u);
+}
+function copyDispatchTo(from, to){
+  ['place','content'].forEach(f => { document.getElementById(`dp-${to}-${f}`).value = document.getElementById(`dp-${from}-${f}`).value; });
+  updateDispatch(to);
+  document.getElementById(`dp-${to}`).scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+function copyWithButton(text, btn, msg){
+  const done = ()=>{
+    if(!btn.dataset.label) btn.dataset.label = btn.textContent;
+    btn.textContent = '복사됨'; btn.classList.add('done');
+    setTimeout(()=>{ btn.textContent = btn.dataset.label; btn.classList.remove('done'); }, 1300);
+    showToast(msg);
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(()=>fallbackCopy(text, done));
+  else fallbackCopy(text, done);
+}
+function initDispatch(){
+  document.getElementById('dispatch-units').innerHTML = Object.keys(DISPATCH_UNITS).map(u => {
+    const U = DISPATCH_UNITS[u], other = u === 'pump' ? 'ems' : 'pump';
+    return `<div class="card dp-unit ${U.cls}" id="dp-${u}">
+      <div class="dp-head"><h3>${U.name}</h3><span class="sub">${U.no}</span>
+        <div class="right"><button class="btn ghost sm" onclick="copyDispatchTo('${u}','${other}')">장소·내용을 ${DISPATCH_UNITS[other].name}에도 넣기</button>
+        <button class="btn ghost sm" onclick="clearDispatch('${u}')">지우기</button></div></div>
+      <div class="dp-body"><div>
+        <div class="dispatch-field"><label>출동 종류</label><div class="chip-row" style="margin-top:0;">${DISPATCH_TYPES.map(t=>`<button class="chip" data-type="${t.k}" onclick="setDispatchType('${u}','${t.k}')">${t.k}</button>`).join('')}</div></div>
+        <div class="dispatch-field"><label for="dp-${u}-place">1. 장소</label><input type="text" class="text-input" id="dp-${u}-place" placeholder="P119 주소 (건물명)" oninput="updateDispatch('${u}')" onkeydown="if(event.key==='Enter'){event.preventDefault(); document.getElementById('dp-${u}-content').focus();}"></div>
+        <div class="dispatch-field"><label for="dp-${u}-content">2. 내용</label><textarea rows="3" id="dp-${u}-content" placeholder="P119 신고내용을 그대로 붙여넣기" oninput="updateDispatch('${u}')"></textarea></div>
+        <div class="dispatch-field"><label for="dp-${u}-action">3. 조치사항</label><input type="text" class="text-input" id="dp-${u}-action" placeholder="모르면 비워 두세요" oninput="updateDispatch('${u}')">
+          <div class="chip-row">${U.quick.map((q,i)=>`<button class="chip" onclick="quickDispatch('${u}',${i})">${q.l}</button>`).join('')}<button class="chip" id="dp-${u}-cancel" onclick="toggleDispatchCancel('${u}')">취소로 귀소</button></div></div>
+        ${u==='ems' ? `<div class="dispatch-field"><label for="dp-ems-hospital">이송 병원 (이송 안 했으면 비워 두기)</label><input type="text" class="text-input" id="dp-ems-hospital" placeholder="예: 부산대학교병원" oninput="updateDispatch('ems')"></div>` : ''}
+        <div class="dispatch-field"><label for="dp-${u}-note">센터가 비었을 때</label><select id="dp-${u}-note" onchange="updateDispatch('${u}')"><option value="">해당 없음</option><option value="all">모든 근무자 출동</option><option value="trip">모든 근무자 출동 및 출장</option></select></div>
+      </div><div class="dp-out"><div class="dp-preview" id="dp-${u}-preview"></div>
+        <div class="dp-hint" id="dp-${u}-hint"></div>
+        <button class="btn" onclick="copyWithButton(buildDispatch('${u}'), this, '${U.name} 출동 내용이 복사되었습니다.')">${U.name} 복사</button></div></div>
+    </div>`;
+  }).join('');
+  Object.keys(DISPATCH_UNITS).forEach(updateDispatch);
+}
+
+/* ---------------- 작성 도우미 ---------------- */
+const RANK_PH = '예: 소방교 홍길동';
+const HELPERS = [
+  { id:'cover', title:'보강근무 · 출근 확인', fields:[
+      {k:'sub', l:'대신 근무한 사람', ph:RANK_PH}, {k:'off', l:'휴가 간 사람', ph:RANK_PH},
+      {k:'kind', l:'휴가 시간', opts:['주간 (09:00~18:00)','야간 (18:00~익일 09:00)','종일 (09:00~익일 09:00)','직접 입력']},
+      {k:'why', l:'휴가 종류', ph:'예: 주간연가, 특별휴가'},
+      {k:'time', l:'직접 입력할 시간', ph:'예: 09:00~13:00', when:v=>v.kind==='직접 입력'}],
+    build(v){
+      const time = v.kind === '직접 입력' ? (v.time || '○○:○○~○○:○○') : v.kind.match(/\((.*)\)/)[1];
+      const sub = v.sub || '○○○', off = v.off || '○○○', why = v.why || (v.kind[0]==='주' ? '주간연가' : v.kind[0]==='야' ? '야간연가' : '연가');
+      const out = [{t:'보강근무', x:`■ 보강근무 실시함.\n1. 인원: ${sub}\n2. 내용\n- ${sub} / ${off} ${why} ${time}에 의한 보강근무 실시함.`}];
+      const end = time.split('~')[1] || '';
+      if(end && !/익일/.test(end)){
+        const come = end === '18:00' ? '17:40~18:00 공동근무, 18:00' : end;
+        out.push({t:'출근 확인 (휴가자가 돌아올 때)', x:`■ 출근 확인함\n1. 인원: ${off}\n2. 내용\n- ${off} ${why} 후 ${come} 출근함\n- ${sub} 임무교대 실시함`});
+      }
+      return out; } },
+  { id:'trip', title:'출장 · 업무운행', fields:[
+      {k:'car', l:'차량', opts:['양산 18호(물금펌프)','양산 50호(물금구급)','양산 13호(물금예비펌프)']},
+      {k:'place', l:'장소', ph:'관내일원'}, {k:'what', l:'내용', ph:'예: 산불 예방 순찰', wide:true},
+      {k:'who', l:'상황근무자가 타고 나갔을 때', opts:['해당 없음','대신 작성한 사람 있음','모두 나가서 센터가 빔'], wide:true},
+      {k:'name', l:'대신 작성한 사람', ph:RANK_PH, wide:true, when:v=>v.who==='대신 작성한 사람 있음'}],
+    build(v){ return [{t:'출장 (시각은 실제 운행 시각으로)', x:`${v.car} 업무운행\n1. 장소: ${v.place||'관내일원'}\n2. 내용: ${v.what||'○○○'}` +
+      (v.who==='대신 작성한 사람 있음' ? `\n* 근무자 출장으로 ${v.name||'○○○'} 대리 작성에 임함` : v.who==='모두 나가서 센터가 빔' ? `\n${DISPATCH_NOTES.trip}` : '')}]; } },
+  { id:'duty', title:'상황근무', fields:[{k:'who', l:'상황근무자', ph:RANK_PH},
+      {k:'away', l:'근무 중 센터가 비었나요', opts:['아니요','모두 출동','모두 출동 및 출장']}],
+    build(v){ return [{t:'상황근무', x:`○ 상황근무 실시함.\n\n1. 인원: ${v.who||'○○○'}\n2. 내용\n- 관내 소방활동 파악 및 동향보고\n- 민원업무의 접수·처리 및 안내\n- 공문 혹은 전자문서의 접수 및 처리\n- 차량 출동시 교통 정리 및 보호\n- 청사 내의 화기 및 보안 단속 및 보안 점검 업무` +
+      (v.away==='아니요' ? '' : `\n${v.away==='모두 출동' ? DISPATCH_NOTES.all : DISPATCH_NOTES.trip}`)}]; } },
+  { id:'lime', title:'석회점검 (17:40~18:00)', fields:[{k:'chief', l:'총괄', ph:'센터장, 없으면 팀장'}, {k:'d18', l:'펌프차 운전대원', ph:RANK_PH},
+      {k:'d50', l:'구급차 운전대원', ph:RANK_PH}, {k:'d13', l:'예비펌프 (운행 불가면 비움)', ph:RANK_PH}],
+    build(v){ return [{t:'석회점검 (인원은 당번+야간+센터장)', x:`■ 석회점검\n1. 장소: 차고지\n2. 총괄: ${v.chief||'○○○'}\n3. 소방차량 및 담당자\n가. 펌프차(양산18호): 운전대원 ${v.d18||'○○○'}\n나. 구급차(양산50호): 운전대원 ${v.d50||'○○○'}` +
+      (v.d13 ? `\n다. 예비펌프차(양산13호) : 운전대원 ${v.d13}` : '') + `\n4. 내용\n가. 전차량 시동점검\n나. 개인 보호 장비 확인\n다. 각종 적재 장비 점검\n라. 무전기 점검\n마. 기타 제반사항 확인 등`}]; } },
+  { id:'shift', title:'근무교대 (08:40~09:00)', fields:[{k:'lead', l:'대표자 (참석자 중 최고 계급)', ph:RANK_PH}, {k:'n', l:'인원 수', ph:'7'}],
+    build(v){ return [{t:'업무 인수인계', x:`■ 업무 인수인계 실시함\n1. 인원: ${v.lead||'○○○'} 등 ${v.n||'○'}명\n2. 내용\n- 관내 특이동향 및 전일 근무 특이사항 인계\n- 업무 처리 현황 및 접수 업무 인계\n- 차량 및 적재 장비 특이사항 인계`}]; } },
+  { id:'comm', title:'통신점검 (08:30~08:35)', fields:[],
+    build(){ return [{t:'통신점검 (인원은 넣지 않음)', x:`본부상황실과 통신점검 실시함.\n1.장비:기지국,이동국,일제방송 등\n2.결과\n가.일제방송 실시후 이상없음 출동벨 누름으로 확인 \n나.기지국,이동국 무전기 점검실시한 바 특이사항 없음`}]; } }
+];
+function helperValues(h){
+  const v = {}; h.fields.forEach(f => { v[f.k] = document.getElementById(`hp-${h.id}-${f.k}`).value.trim(); }); return v;
+}
+function updateHelper(id){
+  const h = HELPERS.find(x=>x.id===id), v = helperValues(h);
+  h.fields.forEach(f => { if(f.when) document.getElementById(`hp-${id}-${f.k}`).parentElement.style.display = f.when(v) ? '' : 'none'; });
+  document.getElementById('hp-out-'+id).innerHTML = h.build(v).map((o,i)=>`<div class="helper-out"><div class="helper-out-head"><span>${o.t}</span><button class="btn sm" onclick="copyHelper('${id}',${i},this)">복사</button></div><div class="dp-preview">${escapeHtml(o.x)}</div></div>`).join('');
+}
+function copyHelper(id, i, btn){
+  const h = HELPERS.find(x=>x.id===id), o = h.build(helperValues(h))[i];
+  copyWithButton(o.x, btn, /○○○/.test(o.x) ? '복사했습니다. ○○○로 남은 빈칸을 확인하세요.' : `${o.t.split(' (')[0]} 내용이 복사되었습니다.`);
+}
+function initHelper(){
+  document.getElementById('helper-cards').innerHTML = HELPERS.map(h=>`<div class="card"><div class="section-head"><h3>${h.title}</h3></div>
+    ${h.fields.length ? `<div class="helper-fields">${h.fields.map(f=>`<div class="dispatch-field ${f.wide?'wide':''}"><label for="hp-${h.id}-${f.k}">${f.l}</label>${f.opts
+      ? `<select id="hp-${h.id}-${f.k}" onchange="updateHelper('${h.id}')">${f.opts.map(o=>`<option>${o}</option>`).join('')}</select>`
+      : `<input type="text" class="text-input" autocomplete="off" id="hp-${h.id}-${f.k}" placeholder="${f.ph||''}" oninput="updateHelper('${h.id}')">`}</div>`).join('')}</div>` : ''}
+    <div id="hp-out-${h.id}"></div></div>`).join('');
+  HELPERS.forEach(h => updateHelper(h.id));
+}
+function lintDuty(text, month = new Date().getMonth()+1){
+  const out = [], add = (w, m) => out.push({w:w.trim().slice(0,60), m});
+  const abbr = {'주연':'주간연가','야연':'야간연가','특휴':'특별휴가','주간특휴':'주간 특별휴가','야간특휴':'야간 특별휴가'};
+  text.split('\n').forEach(line => {
+    for(const m of line.matchAll(/(?<![가-힣])(주간특휴|야간특휴|주연|야연|특휴)(?![가-힣])/g)) add(line, `줄임말 "${m[1]}" → "${abbr[m[1]]}"`);
+    if(/(?<![\d:.])\d{1,2}\s*시?\s*~\s*(익일\s*)?\d{1,2}(?![\d:.])(?!\s*(일|명|월|층|세|개))/.test(line)) add(line, '시각은 분까지 적기 (09~11 → 09:00~11:00)');
+    if(/(연가|휴가|병가|특휴|주연|야연)/.test(line) && !/\d{1,2}:\d{2}/.test(line)) add(line, '휴가 뒤에 시각 적기 (예: 주간연가 09:00~18:00)');
+    if(/출근함/.test(line) && !/\d{1,2}:\d{2}[^~]*출근함/.test(line)) add(line, '이름·출근·시각을 한 줄에 적기 (예: 18:00 출근함)');
+    if(/17:40\s*출근/.test(line)) add(line, '야간 출근 시각은 18:00, 17:40~18:00은 공동근무');
+    if(/외\s*\d+\s*명/.test(line)) add(line, '"외 ○명"으로 끝내지 말고 전원 이름 넣기');
+    if(/하여 {6,}후/.test(line)) add(line, '조치사항이 비어 있음');
+    if(/○○/.test(line)) add(line, '○○○ 빈칸이 남아 있음');
+    if(/(?<!\d)0\d{1,2}[-. ]?\d{3,4}[-. ]?\d{4}(?!\d)/.test(line)) add(line, '전화번호 빼기');
+    const season = (month >= 11 || month <= 4) ? /(폭염|온열질환|무더위)/ : /(결빙|제설|한파|동절기)/;
+    const s = (month !== 10) && line.match(season); if(s) add(line, `지금 계절과 맞지 않는 말 "${s[1]}"`);
+  });
+  return out;
+}
+function renderLint(){
+  const text = document.getElementById('lint-input').value, box = document.getElementById('lint-result');
+  if(!text.trim()){ box.innerHTML = ''; return; }
+  const r = lintDuty(text);
+  box.innerHTML = r.length ? r.map(x=>`<div class="lint-item"><b>${escapeHtml(x.m)}</b><br>${escapeHtml(x.w)}</div>`).join('')
+    : '<div class="lint-ok">문구에서 걸리는 것이 없습니다. 인원·시간 겹침은 검증기로 확인하세요.</div>';
 }
 
 /* ---------------- Notes ---------------- */
@@ -2133,8 +2495,9 @@ function updateNoteText(id, el){
   const n = state.notes.find(note=>note.id===id);
   if(n){ n.text = el.innerText.trim() || n.text; saveState(); }
 }
-function copyNoteText(text, event){
+function copyNoteText(id, event){
   event.stopPropagation();
+  const text = (state.notes.find(n=>n.id===id)||{}).text || '';
   navigator.clipboard.writeText(text).then(()=>{
     const toast = document.createElement('div'); toast.className = 'toast-message';
     toast.innerHTML = `노트가 복사되었습니다.`; document.getElementById('toast-container').appendChild(toast);
@@ -2147,7 +2510,7 @@ function renderNotes(){
     const board = document.getElementById('note-list-'+n);
     
     board.innerHTML = entries.map(note=>`
-      <div class="note-card ${note.colorClass || 'color-y'}" draggable="true" data-id="${note.id}" onclick="copyNoteText('${note.text.replace(/'/g, "\\'")}', event)">
+      <div class="note-card ${note.colorClass || 'color-y'}" draggable="true" data-id="${note.id}" onclick="copyNoteText('${note.id}', event)">
         <div class="note-text" contenteditable="true" onclick="event.stopPropagation();" onblur="updateNoteText('${note.id}', this); event.stopPropagation();">${escapeHtml(note.text)}</div>
         <div class="color-picker-container" onclick="event.stopPropagation();" style="margin-bottom: 4px;">
           <div class="color-dot color-y ${(!note.colorClass || note.colorClass==='color-y')?'active':''}" onclick="changeNoteColor('${note.id}', 'color-y')"></div>
@@ -2160,7 +2523,7 @@ function renderNotes(){
         <div class="note-foot">
           <span class="note-date">${note.date}</span>
           <div style="display:flex; gap:4px;">
-            <div class="icon-btn" onclick="copyNoteText('${note.text.replace(/'/g, "\\'")}', event)" title="복사">
+            <div class="icon-btn" onclick="copyNoteText('${note.id}', event)" title="복사">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="1"/><path d="M5 15V5a2 2 0 012-2h10"/></svg>
             </div>
             <div class="icon-btn" onclick="deleteNote('${note.id}'); event.stopPropagation();" title="삭제"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></div>
@@ -2207,6 +2570,7 @@ function ensureExcelSize(minRows, minCols){
   data.forEach(row=>{ while(row.length < targetCols) row.push(''); });
 }
 function scheduleExcelSave(){
+  syncDirty = true;
   clearTimeout(excelSaveTimer);
   excelSaveTimer = setTimeout(()=>{ saveState(); }, 500);
 }
@@ -2504,6 +2868,8 @@ function setupDragAndDrop(container, dataArr, type, currentTeam = null) {
     });
   });
 
+  if(container.dataset.dragBound) return;
+  container.dataset.dragBound = '1';
   container.addEventListener('dragover', (e) => {
     e.preventDefault();
     const afterElement = getDragAfterElement(container, e.clientX, e.clientY);
@@ -2539,19 +2905,6 @@ function getDragAfterElement(container, x, y) {
       return closest;
     }
   }, { distance: undefined }).element;
-}
-
-function copyDispatch(type, title, btn){
-  const place = stripLocalAddressPrefix(document.getElementById('dispatch-'+type+'-place').value.trim());
-  const content = document.getElementById('dispatch-'+type+'-content').value.trim();
-  const text = `${title}\n\n1. 장소: ${place}\n2. 내용: ${content}`;
-  copyToClipboard(text, btn);
-  
-  const toast = document.createElement('div');
-  toast.className = 'toast-message';
-  toast.innerHTML = `<span class="toast-time">[${formatSavedTime(new Date())}]</span> ${title} 내용이 복사되었습니다.`;
-  document.getElementById('toast-container').appendChild(toast);
-  setTimeout(() => { toast.remove(); }, 2000);
 }
 
 /* ---------------- Notice ---------------- */
@@ -2615,7 +2968,7 @@ function renderAll(){
   renderHandovers(); renderTraining(); renderProjects(); renderJournals(); renderNotes(); renderNotices(); renderMemos(); renderExcelPad(); renderChecklist(); renderCalendar();
 }
 
-updateClock(); loadState(); initExcelPadTableListeners();
+initDispatch(); initHelper(); updateClock(); loadState(); initExcelPadTableListeners();
 </script>
 </body>
 </html>
