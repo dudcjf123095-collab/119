@@ -793,8 +793,6 @@
   .rw-group:first-child{border-top:none; padding-top:0;}
   .rw-group > span{flex:0 0 34px; font-size:12px; color:var(--text-dim); padding-top:6px;}
   .rw-group .chip-row{margin-top:0 !important;}
-  .dp-times{display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:8px;}
-  .dp-times input{color-scheme:dark; min-width:0;}
   .verdicts{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;}
   .verdict{border-radius:var(--radius-sm); padding:12px; background:var(--surface-2); font-size:12.5px; line-height:1.5; color:var(--text-dim);}
   .verdict b{display:block; font-size:15px; color:var(--text); margin:2px 0;}
@@ -2350,12 +2348,7 @@ function wordVerdict(code, type){
   if(code === 'F') return type === '화재' ? 'Y' : 'N';
   return code;
 }
-function nightOverlap(start, end){   // 21:00~다음 날 06:00과 겹치는 분
-  const m = t => +t.slice(0,2)*60 + +t.slice(3,5);
-  const s = m(start); let e = m(end); if(e < s) e += 1440;
-  return { total:e-s, night:[[0,360],[1260,1800],[2700,3240]].reduce((n,[a,b]) => n + Math.max(0, Math.min(e,b)-Math.max(s,a)), 0) };
-}
-function judgeDispatch(type, words, date, start, end){
+function judgeDispatch(type, words){
   const items = words.filter(w => w !== '현장도착').map(w => RESULT_WORDS.find(r => r.w === w));
   const V = (v, why) => ({v, why});
   if(type === '기타') return { pay:V('no','「기타」로 등록하면 신청할 수 없음'), meal:V('no','「기타」로 등록하면 신청할 수 없음') };
@@ -2370,16 +2363,10 @@ function judgeDispatch(type, words, date, start, end){
     return V('no', only);
   };
   const pay = combine('pay');
-  let meal;
-  const n = start && end ? nightOverlap(start, end) : null, isNew = date >= MEAL_NEW_RULE;
-  if(n && n.night <= 0) meal = V('no','21:00~06:00에 포함되지 않음');
-  else if(n && !isNew && n.total < 30) meal = V('no','30분 미만 (2026년 출동까지는 30분 이상)');
-  else {
-    const falseOnly = items.some(i => i.false) && items.every(i => i.false || i.w === '안전조치');
-    meal = falseOnly ? V('no','오인출동은 간식비 제외') : combine('meal');
-    if(meal.v === 'yes' && type === '생활안전') meal = V('check','생활안전 출동은 복무담당자에게 확인');
-    if(meal.v === 'yes') meal = n ? V('yes','야간 출동. 1인당 하루 1회만 신청') : V('wait','출동·귀소 시각을 넣으세요');
-  }
+  const falseOnly = items.some(i => i.false) && items.every(i => i.false || i.w === '안전조치');
+  let meal = falseOnly ? V('no','오인출동은 간식비 제외') : combine('meal');
+  if(meal.v === 'yes' && type === '생활안전') meal = V('check','생활안전 출동은 복무담당자에게 확인');
+  if(meal.v === 'yes') meal = {v:'yes', label:'야간이면 예', why:`21:00~06:00에 걸친 출동만${todayStr() >= MEAL_NEW_RULE ? '' : ', 30분 이상'}. 1인당 하루 1회`};
   return { pay, meal };
 }
 function resultLine(u){
@@ -2445,9 +2432,9 @@ function updateDispatch(u){
   document.getElementById(`dp-${u}-cancel`).classList.toggle('on', !!S.cancel);
   document.querySelectorAll(`#dp-${u} [data-word]`).forEach(b => { const on = S.words.includes(RESULT_WORDS[b.dataset.word].w); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   document.getElementById(`dp-${u}-repbox`).style.display = S.words.includes('동일출동') ? '' : 'none';
-  const j = judgeDispatch(S.type, S.words, dpVal(u,'date'), dpVal(u,'start'), dpVal(u,'end'));
+  const j = judgeDispatch(S.type, S.words);
   const label = {yes:'예', no:'아니요', check:'확인 필요', wait:'—'};
-  document.getElementById(`dp-${u}-verdict`).innerHTML = [['출동가산금', j.pay], ['야간출동간식비', j.meal]].map(([t, r]) => `<div class="verdict ${r.v}">${t}<b>${label[r.v]}</b>${escapeHtml(r.why)}</div>`).join('');
+  document.getElementById(`dp-${u}-verdict`).innerHTML = [['출동가산금', j.pay], ['야간출동간식비', j.meal]].map(([t, r]) => `<div class="verdict ${r.v}">${t}<b>${r.label || label[r.v]}</b>${escapeHtml(r.why)}</div>`).join('');
   const tips = [`e-사람: 신규 → 현장근무 → 상세구분 <b>${DISPATCH_TYPES.find(t=>t.k===S.type).code}</b>`];
   if(!S.words.length) tips.push('<b>결과어가 없으면 점검에서 결과어 오류로 걸립니다</b>');
   else if(S.words.length === 1 && S.words[0] === '현장도착') tips.push('<b>「현장도착」은 다른 결과어와 함께 써야 합니다</b>');
@@ -2469,13 +2456,12 @@ function quickDispatch(u, i){
   updateDispatch(u);
 }
 function clearDispatch(u){
-  ['place','content','action','hospital','note','start','end','rep'].forEach(f => { const el = document.getElementById(`dp-${u}-${f}`); if(el) el.value = ''; });
+  ['place','content','action','hospital','note','rep'].forEach(f => { const el = document.getElementById(`dp-${u}-${f}`); if(el) el.value = ''; });
   dispatchState[u] = {type: DISPATCH_UNITS[u].type, words:[]};
-  document.getElementById(`dp-${u}-date`).value = todayStr();
   updateDispatch(u);
 }
 function copyDispatchTo(from, to){
-  ['place','content','date'].forEach(f => { document.getElementById(`dp-${to}-${f}`).value = document.getElementById(`dp-${from}-${f}`).value; });
+  ['place','content'].forEach(f => { document.getElementById(`dp-${to}-${f}`).value = document.getElementById(`dp-${from}-${f}`).value; });
   updateDispatch(to);
   document.getElementById(`dp-${to}`).scrollIntoView({behavior:'smooth', block:'nearest'});
 }
@@ -2508,7 +2494,6 @@ function initDispatch(){
         ${u==='ems' ? `<div class="dispatch-field"><label for="dp-ems-hospital">이송 병원 (이송 안 했으면 비워 두기)</label><input type="text" class="text-input" id="dp-ems-hospital" placeholder="예: 부산대학교병원" oninput="onHospital()"></div>` : ''}
         <div class="dispatch-field"><label>결과어 (실제로 한 일을 모두 선택)</label><div>${wordChips(u)}</div></div>
         <div class="dispatch-field" id="dp-${u}-repbox"><label for="dp-${u}-rep">대표기록 번호</label><input type="text" class="text-input" id="dp-${u}-rep" oninput="updateDispatch('${u}')"></div>
-        <div class="dispatch-field"><label>출동 날짜 · 출동 시각 · 귀소 시각 (간식비 판단용)</label><div class="dp-times"><input type="date" class="text-input" aria-label="출동 날짜" id="dp-${u}-date" value="${todayStr()}" onchange="updateDispatch('${u}')"><input type="time" class="text-input" aria-label="출동 시각" id="dp-${u}-start" oninput="updateDispatch('${u}')"><input type="time" class="text-input" aria-label="귀소 시각" id="dp-${u}-end" oninput="updateDispatch('${u}')"></div></div>
         <div class="dispatch-field"><label for="dp-${u}-note">센터가 비었을 때</label><select id="dp-${u}-note" onchange="updateDispatch('${u}')"><option value="">해당 없음</option><option value="all">모든 근무자 출동</option><option value="trip">모든 근무자 출동 및 출장</option></select></div>
       </div><div class="dp-out"><div class="dp-preview" id="dp-${u}-preview"></div>
         <div class="verdicts" id="dp-${u}-verdict"></div>
@@ -2609,14 +2594,14 @@ function updateCheck(){
   if(/하여 {6,}후/.test(text)) warn.push('조치사항이 비어 있음');
   if(stripPhones(text) !== text && /(?<!\d)0\d{1,2}[-. ]?\d{3,4}[-. ]?\d{4}(?!\d)/.test(text)) bad.push('전화번호 빼기');
 
-  const j = judgeDispatch(S.type, S.words, dpVal('chk','date'), dpVal('chk','start'), dpVal('chk','end'));
+  const j = judgeDispatch(S.type, S.words);
   const label = {yes:'예', no:'아니요', check:'확인 필요', wait:'—'};
   [['pay','출동가산금'],['meal','야간출동간식비']].forEach(([k,n]) => {
     if(!S[k] || !['yes','no'].includes(j[k].v)) return;
     if(S[k] === 'yes' && j[k].v === 'no') bad.push(`${n}을(를) 「예」로 체크했지만 신청 대상이 아님: ${j[k].why}`.replace('금을(를)','금을').replace('비을(를)','비를'));
-    if(S[k] === 'no' && j[k].v === 'yes') warn.push(k === 'pay' ? '출동가산금을 신청할 수 있는데 「아니요」로 체크함' : '야간출동간식비를 신청할 수 있는데 「아니요」로 체크함 (오늘 이미 신청했으면 그대로)');
+    if(k === 'pay' && S[k] === 'no' && j[k].v === 'yes') warn.push('출동가산금을 신청할 수 있는데 「아니요」로 체크함');
   });
-  ver.innerHTML = [['출동가산금', j.pay], ['야간출동간식비', j.meal]].map(([t, r]) => `<div class="verdict ${r.v}">${t}<b>${label[r.v]}</b>${escapeHtml(r.why)}</div>`).join('');
+  ver.innerHTML = [['출동가산금', j.pay], ['야간출동간식비', j.meal]].map(([t, r]) => `<div class="verdict ${r.v}">${t}<b>${r.label || label[r.v]}</b>${escapeHtml(r.why)}</div>`).join('');
 
   st.className = 'ck-status ' + (bad.length ? 'bad' : warn.length ? 'warn' : 'ok');
   st.textContent = bad.length ? `고칠 것 ${bad.length}건` + (warn.length ? ` · 확인할 것 ${warn.length}건` : '') : warn.length ? `확인할 것 ${warn.length}건` : '결과어 이상 없음';
@@ -2630,8 +2615,7 @@ function updateCheck(){
     : `<div class="dp-hint">왼쪽에서 실제로 한 일을 고르면 고친 글이 나옵니다.</div>`;
 }
 function clearCheck(){
-  ['text','start','end','rep'].forEach(f => { document.getElementById('dp-chk-'+f).value = ''; });
-  document.getElementById('dp-chk-date').value = todayStr();
+  ['text','rep'].forEach(f => { document.getElementById('dp-chk-'+f).value = ''; });
   dispatchState.chk = {type:'', words:[], pay:'', meal:''};
   updateCheck(); document.getElementById('dp-chk-text').focus();
 }
@@ -2642,7 +2626,6 @@ function initCheck(){
     <div class="dp-body"><div>
       <div class="dispatch-field"><label for="dp-chk-text">근무일지 내용</label><textarea rows="8" id="dp-chk-text" placeholder="근무일지 「내용」 칸을 전체 복사해서 붙여넣기" oninput="onCheckText()"></textarea></div>
       <div class="dispatch-field"><label>상세구분</label><div class="chip-row" style="margin-top:0;">${DISPATCH_TYPES.map(t=>`<button class="chip" data-type="${t.k}" onclick="setCheckType('${t.k}')">${t.k}</button>`).join('')}</div></div>
-      <div class="dispatch-field"><label>출동 날짜 · 출동 시각 · 귀소 시각</label><div class="dp-times"><input type="date" class="text-input" aria-label="출동 날짜" id="dp-chk-date" value="${todayStr()}" onchange="updateCheck()"><input type="time" class="text-input" aria-label="출동 시각" id="dp-chk-start" oninput="updateCheck()"><input type="time" class="text-input" aria-label="귀소 시각" id="dp-chk-end" oninput="updateCheck()"></div></div>
       <div class="ck-yn">${yn('pay','출동가산금')}${yn('meal','간식비')}</div>
       <div class="dispatch-field"><label>결과어 (틀리면 눌러서 바꾸기)</label><div>${wordChips('chk')}</div></div>
       <div class="dispatch-field" id="dp-chk-repbox"><label for="dp-chk-rep">대표기록 번호</label><input type="text" class="text-input" id="dp-chk-rep" oninput="updateCheck()"></div>
